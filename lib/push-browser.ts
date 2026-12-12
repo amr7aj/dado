@@ -3,10 +3,16 @@
 import { getSupabase } from "./supabase"
 import { supportedPushEndpoint } from "./push-config"
 
-const publicKey = process.env.NEXT_PUBLIC_MAHDAR_VAPID_PUBLIC_KEY
+// Public subscription key only. Private signing material lives in Supabase Edge Secrets.
+const deploymentKey = process.env.NEXT_PUBLIC_MAHDAR_VAPID_PUBLIC_KEY
+const brandedKey = "BHKXlB3Obh1z9vKZrb_NgeNeMSG06vAGXxYCWkMhnlFCUjignhL6HL2ArDY7O3GR78j0EuG04Ih-npHV-nK0iV8"
+function installedKey() {
+  if (typeof window === "undefined") return undefined
+  return deploymentKey || (window.location.hostname === "mahdar-office.vercel.app" ? brandedKey : undefined)
+}
 
 export function pushReady() {
-  return typeof window !== "undefined" && !!publicKey && window.isSecureContext &&
+  return typeof window !== "undefined" && !!installedKey() && window.isSecureContext &&
     "serviceWorker" in navigator && "PushManager" in window && "Notification" in window
 }
 
@@ -35,6 +41,7 @@ export async function savedPush(userId: string) {
 }
 
 export async function enablePush(userId: string, permission: NotificationPermission) {
+  const publicKey = installedKey()
   if (!publicKey || !pushReady() || permission !== "granted" || standaloneRequired()) throw new Error("unavailable")
   const reg = await navigator.serviceWorker.getRegistration()
   if (!reg?.active) throw new Error("service worker not ready")

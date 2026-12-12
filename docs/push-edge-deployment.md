@@ -1,0 +1,10 @@
+# Web Push without opening the Vercel preview
+
+Use this path instead of the Next.js dispatch endpoint. The web app remains a protected HTTPS preview; Supabase Cron calls the project’s own Edge Function, not Vercel.
+
+1. Review and apply migrations `20261212120010_mahdar_web_push.sql` and `20261212120020_mahdar_push_dispatch_auth.sql` to the dedicated project. Vault must be available; enable Cron and `pg_net` in the same project.
+2. Deploy `supabase/functions/mahdar-dispatch/index.js` as `mahdar-dispatch` with **verify_jwt=false**. The first check is a POST and a 64-digit lowercase hexadecimal `X-Mahdar-Dispatch` header; the second is a service-only RPC comparison with the random secret in Vault. With either check failing, the function cannot claim jobs. Never send the service-role key over Cron.
+3. In **Edge Function secrets only**, set `MAHDAR_VAPID_PUBLIC_KEY`, `MAHDAR_VAPID_PRIVATE_KEY`, and `MAHDAR_VAPID_SUBJECT` (an authorized contact `mailto:`). The Edge runtime provides `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; neither is needed in Cron. In the frontend compilation set only `NEXT_PUBLIC_MAHDAR_VAPID_PUBLIC_KEY` to the matching public key. Preserve the VAPID pair when updating.
+4. Replace the placeholder URL in `supabase/setup/mahdar_push_cron.sql` with the exact dedicated Edge Function URL, then run that script in the SQL Editor. It generates and stores the dispatch secret without returning it, and schedules one named job. Ensure the older Next.js dispatch schedule is not active. As with all pg_net requests, authorized database operators can see queued request headers briefly: do not read/log those rows or grant queue access to application roles.
+
+Verify: GET returns 405, unauthenticated POST returns 401, a project-admin test run eventually yields a 200 aggregate result, and a real supported test device receives a generic notification. Verify neither the secret nor endpoint keys appear in application responses or logs. Turning off the device must remove its subscription and prevent delivery of future reminders. Do not claim real push delivery before the on-device test.
