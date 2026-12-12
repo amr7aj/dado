@@ -6,10 +6,11 @@ import { ThemeProvider } from "@/lib/theme-context"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "أجندة المحامي - Lawyer Agenda",
-  appleWebApp: { capable: true, title: "دادو", statusBarStyle: "default" },
+  title: { default: "مَحضر | المكتب القانوني", template: "%s | مَحضر" },
+  applicationName: "مَحضر",
+  appleWebApp: { capable: true, title: "مَحضر", statusBarStyle: "default" },
   icons: { apple: "/icons/192", icon: "/icons/192" },
-  description: "نظام إدارة المواعيد والجلسات القانونية",
+  description: "مساحة عمل عربية لإدارة القضايا والجلسات والمهام اليومية للمكتب القانوني",
 }
 
 export default function RootLayout({

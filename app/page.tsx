@@ -4,12 +4,13 @@ import type React from "react"
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
+import { MahdarMark } from "@/components/mahdar-mark"
 import { AuthBackground } from "@/components/auth-background"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Scale, Mail, Lock, AlertCircle, Eye, EyeOff } from "lucide-react"
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
+import { Mail, Lock, AlertCircle, Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
@@ -53,28 +54,34 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <main className="grid min-h-screen items-center px-4 py-8 pb-24 md:px-8 lg:py-12">
       <AuthBackground />
 
-      <Card className="w-full max-w-md shadow-sm border-primary/20 bg-card/95 duration-700 transition-shadow">
-        <CardHeader className="space-y-3 text-center">
-          <div className="mx-auto w-16 h-16 bg-secondary rounded-full flex items-center justify-center mb-2 duration-500 shadow-lg">
-            <Scale className="w-8 h-8 text-secondary-foreground" />
-          </div>
-          <CardTitle className="text-3xl font-bold text-primary duration-700">
-            أجندة المحامي
-          </CardTitle>
+      <div className="mx-auto grid w-full max-w-5xl items-stretch overflow-hidden rounded-2xl border bg-card lg:grid-cols-[1fr_1.04fr]">
+      <section className="mahdar-cover hidden min-w-0 flex-col items-start justify-between px-10 py-10 lg:flex">
+        <MahdarMark className="size-14 rounded-[11px] border border-[#57716b]" />
+        <div>
+          <p className="mb-3 text-sm font-semibold tracking-wide text-[#ecd4a7]">مساحة المكتب القانوني</p>
+          <p className="text-5xl font-bold leading-tight">مَحضر</p>
+          <p className="mt-4 max-w-sm text-base leading-8 text-[#d3e2dd]">ملفات القضايا، مواعيد الجلسات، ومهام المتابعة. كل ما يحتاجه يوم المكتب في مكان واحد.</p>
+        </div>
+        <p className="mt-8 border-t border-[#57716b] pt-4 text-sm text-[#d3e2dd]">مواعيدك وسجلاتك مرتبطة بحساب مكتبك.</p>
+      </section>
+      <Card className="w-full border-0 shadow-none sm:px-7 lg:rounded-none lg:py-5">
+        <CardHeader className="space-y-2.5 text-start">
+          <MahdarMark className="mb-2 size-12 lg:hidden" />
+          <h1 className="text-3xl font-bold text-primary">الدخول إلى مَحضر</h1>
           <CardDescription className="text-base duration-700 delay-100">
             تابع مواعيد الجلسات والقضايا والمهام من مكان واحد
           </CardDescription>
-          <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">سجلات مكتبك متاحة من أجهزتك بعد تسجيل الدخول.</p>
+
         </CardHeader>
 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5">
             {!checkingSession && !configured && <p role="status" className="rounded border border-border p-3 text-sm">لم يكتمل ربط قاعدة البيانات بعد.</p>}
             {error && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 duration-300">
+              <div role="alert" className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 duration-300">
                 <AlertCircle className="w-5 h-5 flex-shrink-0" />
                 <p className="text-sm">{error}</p>
               </div>
@@ -147,6 +154,7 @@ export default function LoginPage() {
           <Link href="/forgot-password" className="mt-4 block text-center text-sm underline">نسيت كلمة المرور؟</Link>
         </CardContent>
       </Card>
-    </div>
+      </div>
+    </main>
   )
 }
