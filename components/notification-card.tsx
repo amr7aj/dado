@@ -28,11 +28,11 @@ export function NotificationCard({ notification }: NotificationCardProps) {
   const getColor = () => {
     switch (notification.priority) {
       case "high":
-        return "bg-red-500/10 border-red-500/30 text-red-600"
+        return "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300"
       case "medium":
-        return "bg-secondary/10 border-secondary/30 text-secondary"
+        return "bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300"
       case "low":
-        return "bg-blue-500/10 border-blue-500/30 text-blue-600"
+        return "bg-blue-500/10 border-blue-500/30 text-sky-800 dark:text-sky-300"
       default:
         return "bg-muted border-border text-muted-foreground"
     }
@@ -56,20 +56,20 @@ export function NotificationCard({ notification }: NotificationCardProps) {
   return (
     <Card
       className={cn(
-        "border-2 transition-all duration-300 hover:shadow-lg",
+        "border-s-4",
         notification.priority === "high" && "border-red-500/30 bg-red-500/5",
-        notification.priority === "medium" && "border-secondary/30 bg-secondary/5",
+        notification.priority === "medium" && "border-amber-500/35 bg-amber-500/5",
         notification.priority === "low" && "border-blue-500/30 bg-blue-500/5",
       )}
     >
-      <CardContent className="p-6">
+      <CardContent className="p-4 sm:p-5">
         <div className="flex items-start gap-4">
           <div className={cn("w-12 h-12 rounded-full flex items-center justify-center flex-shrink-0", getColor())}>
             {getIcon()}
           </div>
 
-          <div className="flex-1 space-y-2">
-            <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <h3 className="font-semibold text-lg text-primary">{notification.title}</h3>
               <Badge variant="outline" className={getColor()}>
                 {getTypeLabel()}
@@ -78,7 +78,7 @@ export function NotificationCard({ notification }: NotificationCardProps) {
 
             <p className="text-muted-foreground">{notification.message}</p>
 
-            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground sm:gap-4">
               <div className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
                 <span>

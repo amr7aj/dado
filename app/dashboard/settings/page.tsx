@@ -2,9 +2,10 @@
 
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { Moon, Sun } from "lucide-react"
+import { Moon, Settings2, Sun } from "lucide-react"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardHeader } from "@/components/dashboard-header"
+import { OfficePageHero } from "@/components/office-page-hero"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
@@ -30,8 +31,8 @@ export default function SettingsPage() {
       <DashboardSidebar />
       <div className="min-w-0 flex-1">
         <DashboardHeader />
-        <main className="space-y-5 p-4 md:p-6">
-          <h1 className="text-2xl font-bold text-primary">الإعدادات</h1>
+        <main className="mx-auto w-full max-w-7xl space-y-6 p-4 sm:p-6 lg:p-8">
+          <OfficePageHero title="الإعدادات" eyebrow="تخصيص مساحة العمل" description="اضبط المظهر وتنبيهات الجهاز وتحقق من حساب المكتب." icon={Settings2} tone="jade" />
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
               <CardHeader>

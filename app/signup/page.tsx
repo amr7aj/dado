@@ -4,6 +4,7 @@ import type React from "react"
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
+import { MahdarContour } from "@/components/mahdar-contour"
 import { MahdarMark } from "@/components/mahdar-mark"
 import { AuthBackground } from "@/components/auth-background"
 import { Button } from "@/components/ui/button"
@@ -84,21 +85,22 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 pb-24">
+    <div className="min-h-screen flex items-center justify-center px-4 py-8 pb-24 md:px-8">
       <AuthBackground />
 
-      <Card className="w-full max-w-md shadow-sm border-primary/20 bg-card/95 duration-700 transition-shadow">
-        <CardHeader className="space-y-3 text-center">
-          <MahdarMark className="mx-auto mb-2 size-12" />
-          <h1 className="text-3xl font-bold text-primary">إنشاء حساب جديد</h1>
-          <p className="text-sm font-bold text-primary">مَحضر | المكتب القانوني</p>
-          <CardDescription className="text-base duration-700 delay-100">
+      <Card className="mahdar-auth-paper w-full max-w-xl overflow-hidden rounded-2xl p-0">
+        <CardHeader className="mahdar-cover relative overflow-hidden gap-2.5 px-5 py-5 text-start sm:px-7 sm:py-6">
+          <MahdarContour />
+          <MahdarMark className="mb-1 size-11 rounded-xl border border-[#91bd9f]/55" />
+          <p className="text-xs font-bold text-[#f4d8a2]">مَحضر | المكتب القانوني</p>
+          <h1 className="text-[clamp(1.6rem,4vw,2.25rem)] font-bold leading-tight text-[#fff9eb]">إنشاء حساب جديد</h1>
+          <CardDescription className="text-sm leading-6 text-[#deeee2]">
             استخدم بريداً تملك الوصول إليه لتأكيد حسابك.
           </CardDescription>
         </CardHeader>
 
-        <CardContent>
-          {submitted ? <p role="status" className="rounded border border-border p-3 text-sm">إذا أمكن إنشاء الحساب، سيصلك رابط تأكيد البريد. افتحه لإكمال التسجيل.</p> : <form onSubmit={handleSubmit} className="space-y-4">
+        <CardContent className="px-5 pt-1 pb-6 sm:px-7">
+          {submitted ? <p role="status" className="rounded border border-border p-3 text-sm">إذا كان البريد صالحاً للتسجيل، ستصلك رسالة التأكيد. افتح الرابط فيها لإكمال إنشاء الحساب.</p> : <form onSubmit={handleSubmit} className="space-y-4">
             {!checkingSession && !configured && <p role="status" className="rounded border p-3 text-sm">لم يكتمل ربط قاعدة البيانات بعد.</p>}
             {error && (
               <div role="alert" className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 duration-300">
@@ -115,11 +117,12 @@ export default function SignupPage() {
                 <User className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors" />
                 <Input
                   id="name"
+                  autoComplete="name"
                   type="text"
                   placeholder="أحمد محمد"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  className="pr-10 h-11 text-base transition-all duration-300 focus:scale-[1.02]"
+                  className="pr-10 h-11 text-base transition-colors "
                   disabled={isLoading}
                 />
               </div>
@@ -134,10 +137,12 @@ export default function SignupPage() {
                 <Input
                   id="email"
                   type="email"
+                  dir="ltr"
+                  autoComplete="email"
                   placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value.trim())}
-                  className="pr-10 h-11 text-base transition-all duration-300 focus:scale-[1.02]"
+                  className="pr-10 h-11 text-base transition-colors "
                   disabled={isLoading}
                 />
               </div>
@@ -151,17 +156,19 @@ export default function SignupPage() {
                 <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors" />
                 <Input
                   id="password"
+                  autoComplete="new-password"
                   type={showPassword ? "text" : "password"}
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pr-10 pl-10 h-11 text-base transition-all duration-300 focus:scale-[1.02]"
+                  className="pr-10 pl-10 h-11 text-base transition-colors "
                   disabled={isLoading}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-all duration-300 hover:scale-110"
+                  aria-label="إظهار أو إخفاء كلمة المرور"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground rounded p-1 transition-colors focus-visible:outline-2 focus-visible:outline-ring"
                   disabled={isLoading}
                 >
                   {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -177,17 +184,19 @@ export default function SignupPage() {
                 <Lock className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors" />
                 <Input
                   id="confirmPassword"
+                  autoComplete="new-password"
                   type={showConfirmPassword ? "text" : "password"}
                   placeholder="••••••••"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="pr-10 pl-10 h-11 text-base transition-all duration-300 focus:scale-[1.02]"
+                  className="pr-10 pl-10 h-11 text-base transition-colors "
                   disabled={isLoading}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-all duration-300 hover:scale-110"
+                  aria-label="إظهار أو إخفاء كلمة المرور"
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground rounded p-1 transition-colors focus-visible:outline-2 focus-visible:outline-ring"
                   disabled={isLoading}
                 >
                   {showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
@@ -197,7 +206,8 @@ export default function SignupPage() {
 
             <Button
               type="submit"
-              className="w-full h-11 text-base font-semibold bg-secondary hover:bg-secondary/90 text-secondary-foreground shadow-lg hover:shadow-xl transition-all duration-300 duration-500 delay-300"
+              size="lg"
+              className="w-full text-base"
               disabled={isLoading}
             >
               {isLoading ? "جاري إنشاء الحساب..." : "إنشاء حساب"}
@@ -208,7 +218,7 @@ export default function SignupPage() {
                 لديك حساب بالفعل؟{" "}
                 <Link
                   href="/"
-                  className="text-secondary hover:text-secondary/80 font-semibold underline-offset-4 hover:underline transition-all duration-300"
+                  className="text-primary hover:text-primary/85 font-semibold underline-offset-4 hover:underline transition-colors"
                 >
                   تسجيل الدخول
                 </Link>

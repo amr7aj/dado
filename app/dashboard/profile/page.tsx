@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { DashboardHeader } from "@/components/dashboard-header"
+import { OfficePageHero } from "@/components/office-page-hero"
 import { useData } from "@/lib/data-context"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -94,20 +95,16 @@ export default function ProfilePage() {
           <DashboardHeader />
 
           <main className="flex-1 p-4 md:p-6">
-            <div className="max-w-4xl mx-auto space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h1 className="text-3xl font-bold text-primary">الملف الشخصي</h1>
-                  <p className="text-muted-foreground mt-1">معلوماتك المهنية والشخصية</p>
-                </div>
+            <div className="mx-auto w-full max-w-6xl space-y-6">
+              <OfficePageHero title="الملف الشخصي" eyebrow="بطاقة المكتب" description="عدّل معلوماتك المهنية وبيانات التواصل والشعار والتوقيع." icon={User} tone="iris">
                 {!isEditing && (
-                  <Button onClick={() => setIsEditing(true)} className="bg-secondary hover:bg-secondary/90 shadow-lg">
+                  <Button onClick={() => setIsEditing(true)} className="">
                     تعديل الملف الشخصي
                   </Button>
                 )}
-              </div>
+              </OfficePageHero>
 
-              <Card className="p-6 border-primary/20 bg-card/90 backdrop-blur-sm">
+              <Card className="p-6 border-primary/20 bg-card">
                 {isEditing ? (
                   <form onSubmit={handleSubmit} className="space-y-6">
                     {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}

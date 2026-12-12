@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: { default: "مَحضر | المكتب القانوني", template: "%s | مَحضر" },
   applicationName: "مَحضر",
   appleWebApp: { capable: true, title: "مَحضر", statusBarStyle: "default" },
-  icons: { apple: "/icons/192", icon: "/icons/192" },
+  icons: { apple: "/icons/192?v=jade-1", icon: "/icons/192?v=jade-1" },
   description: "مساحة عمل عربية لإدارة القضايا والجلسات والمهام اليومية للمكتب القانوني",
 }
 

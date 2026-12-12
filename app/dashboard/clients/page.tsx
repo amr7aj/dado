@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { DashboardHeader } from "@/components/dashboard-header"
+import { OfficePageHero } from "@/components/office-page-hero"
 import { ClientCard } from "@/components/client-card"
 import { ClientForm } from "@/components/client-form"
 import { ClientDetailsDialog } from "@/components/client-details-dialog"
@@ -85,20 +86,16 @@ export default function ClientsPage() {
         <div className="min-w-0 flex-1 flex flex-col">
           <DashboardHeader />
 
-          <main className="flex-1 p-4 md:p-6 space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-3xl font-bold text-primary mb-2">العملاء</h1>
-                <p className="text-muted-foreground">إدارة قائمة العملاء ومعلوماتهم</p>
-              </div>
-              <Button onClick={handleAddNew} className="gap-2 bg-secondary hover:bg-secondary/90 shadow-lg">
+          <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
+            <OfficePageHero title="العملاء" eyebrow="دليل الموكّلين" description="اعثر على الموكّل ومواعيده وبيانات التواصل من مكان واحد." icon={Users} tone="jade">
+              <Button onClick={handleAddNew} className="gap-2 ">
                 <Plus className="w-5 h-5" />
                 عميل جديد
               </Button>
-            </div>
+            </OfficePageHero>
 
             {/* Search Bar */}
-            <Card className="border-primary/20 bg-card/90 backdrop-blur-sm">
+            <Card className="border-primary/20 bg-card">
               <CardContent className="p-4">
                 <div className="relative">
                   <Search className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
@@ -127,7 +124,7 @@ export default function ClientsPage() {
                 ))}
               </div>
             ) : (
-              <Card className="border-primary/20 bg-card/90 backdrop-blur-sm">
+              <Card className="border-primary/20 bg-card">
                 <CardContent className="p-12 text-center">
                   <Users className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
                   <h3 className="text-lg font-semibold text-foreground mb-2">

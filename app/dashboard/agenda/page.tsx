@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { DashboardHeader } from "@/components/dashboard-header"
+import { OfficePageHero } from "@/components/office-page-hero"
 import { CalendarView } from "@/components/calendar-view"
 import { AppointmentForm } from "@/components/appointment-form"
 import { AppointmentList } from "@/components/appointment-list"
@@ -18,6 +19,8 @@ import { Input } from "@/components/ui/input"
 import { CalendarDays, ChevronLeft, ChevronRight, Plus, Search } from "lucide-react"
 
 const shortDate = new Intl.DateTimeFormat("ar-SY", { day: "numeric", month: "short" })
+const railDay = new Intl.DateTimeFormat("ar-SY", { weekday: "short" })
+const railNumber = new Intl.DateTimeFormat("ar-SY", { day: "numeric" })
 const fullDate = new Intl.DateTimeFormat("ar-SY", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
 const dateFilters: ReadonlyArray<{value: Appointment["status"] | "all"; label: string}> = [
   {value: "all", label: "كل الحالات"}, {value: "scheduled", label: "مجدولة"},
@@ -57,17 +60,31 @@ export default function AgendaPage() {
       <div className="min-w-0 flex-1">
         <DashboardHeader />
         <main className="mx-auto max-w-7xl space-y-5 p-4 md:p-7">
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div className="space-y-1">
-              <p className="text-sm font-medium text-muted-foreground">إدارة المكتب</p>
-              <h1 className="text-3xl font-semibold text-primary">الأجندة</h1>
-              <p className="text-sm text-muted-foreground">نظّم الجلسات والاستشارات وتابع مواعيدك من مكان واحد.</p>
-            </div>
+          <OfficePageHero title="الأجندة" eyebrow="رزنامة المكتب" description="الجلسات والاستشارات والمتابعة، من يومك إلى بقية الأسبوع." icon={CalendarDays} tone="jade">
             <Button className="gap-2" onClick={() => setFormDate(selectedDate)}><Plus size={18} /> موعد جديد</Button>
-          </div>
+          </OfficePageHero>
 
           <div className="grid items-start gap-5 lg:grid-cols-[minmax(17rem,0.8fr)_minmax(0,1.8fr)]">
-            <CalendarView selectedDate={selectedDate} onDateSelect={setSelectedDate} />
+            <div className="space-y-3">
+              <div className="grid grid-cols-7 gap-1 rounded-xl border bg-card p-2 lg:hidden" role="group" aria-label="أيام الأسبوع">
+                {agendaWeek(selectedDate).map((date) => {
+                  const parsed = parseCalendarDate(date)
+                  const count = groups.get(date)?.length ?? 0
+                  return <button type="button" key={date} aria-label={fullDate.format(parsed)} aria-pressed={date === selectedDate}
+                    className={date === selectedDate ? "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg bg-primary px-0.5 pb-1 text-primary-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" : "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-0.5 pb-1 text-foreground hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"}
+                    onClick={() => setSelectedDate(date)}>
+                    <span className="text-[0.61rem] leading-tight">{railDay.format(parsed)}</span>
+                    <span className="text-base font-bold leading-none">{railNumber.format(parsed)}</span>
+                    {count > 0 && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-current" aria-hidden="true" />}
+                  </button>
+                })}
+              </div>
+              <details className="group rounded-xl border bg-card lg:hidden">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-4 text-sm font-medium marker:content-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"><CalendarDays size={16} aria-hidden="true" /> عرض الشهر <ChevronLeft size={15} aria-hidden="true" className="ms-auto group-open:-rotate-90" /></summary>
+                <div className="p-2"><CalendarView selectedDate={selectedDate} onDateSelect={setSelectedDate} /></div>
+              </details>
+              <div className="hidden lg:block"><CalendarView selectedDate={selectedDate} onDateSelect={setSelectedDate} /></div>
+            </div>
 
             <section aria-label="قائمة المواعيد" className="min-w-0 space-y-4">
               <div className="space-y-3 rounded-xl border bg-card p-3 sm:p-4">

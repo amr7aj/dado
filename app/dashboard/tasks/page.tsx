@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { DashboardHeader } from "@/components/dashboard-header"
+import { OfficePageHero } from "@/components/office-page-hero"
 import { useData } from "@/lib/data-context"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
@@ -17,7 +18,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Plus, CheckCircle2, Circle, Clock, Trash2, Edit } from "lucide-react"
+import { Plus, CheckCircle2, Circle, Clock, Trash2, Edit, CalendarDays, BriefcaseBusiness } from "lucide-react"
 import type { Task } from "@/lib/types"
 
 export default function TasksPage() {
@@ -136,20 +137,16 @@ export default function TasksPage() {
         <div className="min-w-0 flex-1 flex flex-col">
           <DashboardHeader />
 
-          <main className="flex-1 p-4 md:p-6 space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-3xl font-bold text-primary">المهام اليومية</h1>
-                <p className="text-muted-foreground mt-1">إدارة وتتبع مهامك اليومية</p>
-              </div>
+          <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
+            <OfficePageHero title="المهام اليومية" eyebrow="خطة العمل" description="شوف المطلوب اليوم ورتّب المهام حسب الأولوية والموعد." icon={CheckCircle2} tone="ochre">
               <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="gap-2 bg-secondary hover:bg-secondary/90 shadow-lg">
+                  <Button className="gap-2 ">
                     <Plus className="h-4 w-4" />
                     مهمة جديدة
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-2xl">
+                <DialogContent className="max-w-2xl max-h-[88dvh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle>{editingTask ? "تعديل المهمة" : "إضافة مهمة جديدة"}</DialogTitle>
                   </DialogHeader>
@@ -173,7 +170,7 @@ export default function TasksPage() {
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <Label>تاريخ الاستحقاق</Label>
                         <Input
@@ -205,7 +202,7 @@ export default function TasksPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div>
                         <Label>الأولوية</Label>
                         <Select
@@ -250,22 +247,22 @@ export default function TasksPage() {
                   </form>
                 </DialogContent>
               </Dialog>
-            </div>
+            </OfficePageHero>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-blue-600/10 border-blue-500/20">
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+              <Card className="p-4 bg-sky-500/7 border-sky-600/25">
                 <div className="text-2xl font-bold text-blue-600">{stats.total}</div>
                 <div className="text-sm text-muted-foreground">إجمالي المهام</div>
               </Card>
-              <Card className="p-4 bg-gradient-to-br from-yellow-500/10 to-yellow-600/10 border-yellow-500/20">
+              <Card className="p-4 bg-amber-500/8 border-amber-600/25">
                 <div className="text-2xl font-bold text-yellow-600">{stats.pending}</div>
                 <div className="text-sm text-muted-foreground">قيد الانتظار</div>
               </Card>
-              <Card className="p-4 bg-gradient-to-br from-purple-500/10 to-purple-600/10 border-purple-500/20">
+              <Card className="p-4 bg-violet-500/7 border-violet-600/25">
                 <div className="text-2xl font-bold text-purple-600">{stats.inProgress}</div>
                 <div className="text-sm text-muted-foreground">قيد التنفيذ</div>
               </Card>
-              <Card className="p-4 bg-gradient-to-br from-green-500/10 to-green-600/10 border-green-500/20">
+              <Card className="p-4 bg-emerald-500/7 border-emerald-600/25">
                 <div className="text-2xl font-bold text-green-600">{stats.completed}</div>
                 <div className="text-sm text-muted-foreground">مكتملة</div>
               </Card>
@@ -299,24 +296,24 @@ export default function TasksPage() {
 
             <div className="space-y-3">
               {filteredTasks.length === 0 ? (
-                <Card className="p-12 text-center border-primary/20 bg-card/90 backdrop-blur-sm">
+                <Card className="p-12 text-center border-primary/20 bg-card">
                   <p className="text-muted-foreground">لا توجد مهام بعد</p>
                 </Card>
               ) : (
                 filteredTasks.map((task) => (
                   <Card
                     key={task.id}
-                    className={`p-4 hover:shadow-lg transition-all border-primary/20 bg-card/90 backdrop-blur-sm ${getPriorityColor(task.priority)}`}
+                    className={`p-4 hover:shadow-lg transition-all border-primary/20 bg-card ${getPriorityColor(task.priority)}`}
                   >
                     <div className="flex items-start justify-between gap-4">
-                      <div className="flex items-start gap-3 flex-1">
+                      <div className="flex min-w-0 flex-1 items-start gap-3">
                         {getStatusIcon(task.status)}
                         <div className="flex-1">
-                          <h3 className="font-semibold text-lg">{task.title}</h3>
+                          <h3 className="break-words text-lg font-semibold">{task.title}</h3>
                           {task.description && <p className="text-sm text-muted-foreground mt-1">{task.description}</p>}
                           <div className="flex flex-wrap gap-3 mt-2 text-sm text-muted-foreground">
-                            <span>📅 {parseCalendarDate(task.dueDate).toLocaleDateString("ar-EG")}</span>
-                            {task.caseName && <span>📁 {task.caseName}</span>}
+                            <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-3.5" aria-hidden="true" />{parseCalendarDate(task.dueDate).toLocaleDateString("ar-EG")}</span>
+                            {task.caseName && <span className="inline-flex min-w-0 items-center gap-1.5"><BriefcaseBusiness className="size-3.5 shrink-0" aria-hidden="true" /><span className="break-words">{task.caseName}</span></span>}
                             <span
                               className={`px-2 py-0.5 rounded ${
                                 task.priority === "high"
@@ -332,7 +329,7 @@ export default function TasksPage() {
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        <Button variant="ghost" size="icon" onClick={() => handleEdit(task)}>
+                        <Button variant="ghost" size="icon" aria-label="تعديل المهمة" onClick={() => handleEdit(task)}>
                           <Edit className="h-4 w-4" />
                         </Button>
                         <Button variant="ghost" size="icon" aria-label="حذف المهمة" onClick={() => { if (window.confirm("حذف المهمة؟ لا يمكن التراجع.")) deleteTask(task.id) }}>

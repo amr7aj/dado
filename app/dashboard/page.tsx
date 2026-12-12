@@ -3,6 +3,7 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { ArrowDownLeft, BriefcaseBusiness, CalendarDays, CheckSquare, Clock, Users } from "lucide-react"
+import { MahdarContour } from "@/components/mahdar-contour"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardHeader } from "@/components/dashboard-header"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
@@ -23,10 +24,10 @@ const appointmentTypes = {
 
 function Panel({ title, link, children }: { title: string; link: string; children: ReactNode }) {
   return (
-    <section className="min-w-0 overflow-hidden rounded-xl border bg-card">
-      <div className="flex items-center justify-between gap-3 border-b px-4 py-4 sm:px-5">
-        <h2 className="text-base font-bold">{title}</h2>
-        <Link href={link} aria-label={`عرض الكل: ${title}`} className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded px-1 text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-2">
+    <section className="mahdar-paper min-w-0 overflow-hidden rounded-xl border bg-card">
+      <div className="flex items-center justify-between gap-3 border-b bg-muted/40 px-4 py-3.5 sm:px-5">
+        <h2 className="flex items-center gap-2.5 text-base font-bold"><span aria-hidden className="h-4 w-0.5 rounded-full bg-primary/65" />{title}</h2>
+        <Link href={link} aria-label={`عرض الكل: ${title}`} className="inline-flex min-h-9 shrink-0 items-center gap-1 rounded-lg border border-transparent px-2.5 text-sm font-semibold text-primary hover:border-border hover:bg-card focus-visible:outline-2">
           عرض الكل <ArrowDownLeft size={14} aria-hidden />
         </Link>
       </div>
@@ -37,7 +38,7 @@ function Panel({ title, link, children }: { title: string; link: string; childre
 
 function Empty({ title, description, href, action }: { title: string; description: string; href: string; action: string }) {
   return (
-    <div className="px-5 py-7">
+    <div className="px-5 py-6 sm:py-8">
       <p className="font-semibold">{title}</p>
       <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p>
       <Link href={href} className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-primary underline decoration-primary/35 underline-offset-4">{action}</Link>
@@ -55,10 +56,10 @@ export default function DashboardPage() {
     .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"))
   const due = openTasks.filter((task) => task.dueDate && task.dueDate <= today)
   const tiles = [
-    { label: "مواعيد اليوم", count: todays.length, href: "/dashboard/agenda", icon: CalendarDays },
-    { label: "القضايا النشطة", count: cases.filter((record) => record.status === "نشطة").length, href: "/dashboard/cases", icon: BriefcaseBusiness },
-    { label: "مهام تستحق المتابعة", count: due.length, href: "/dashboard/tasks", icon: CheckSquare },
-    { label: "الموكّلون", count: clients.length, href: "/dashboard/clients", icon: Users },
+    { tone: "jade", label: "مواعيد اليوم", count: todays.length, href: "/dashboard/agenda", icon: CalendarDays },
+    { tone: "brass", label: "القضايا النشطة", count: cases.filter((record) => record.status === "نشطة").length, href: "/dashboard/cases", icon: BriefcaseBusiness },
+    { tone: "berry", label: "مهام تستحق المتابعة", count: due.length, href: "/dashboard/tasks", icon: CheckSquare },
+    { tone: "blue", label: "الموكّلون", count: clients.length, href: "/dashboard/clients", icon: Users },
   ]
   return (
     <div className="min-h-screen">
@@ -67,25 +68,29 @@ export default function DashboardPage() {
         <DashboardSidebar />
         <div className="min-w-0 flex-1">
           <DashboardHeader />
-          <main className="mx-auto max-w-[87rem] space-y-5 px-4 pt-5 pb-24 md:px-7 md:pt-7 xl:px-9">
-            <section className="mahdar-cover relative overflow-hidden rounded-xl border px-5 py-6 sm:flex sm:items-end sm:justify-between sm:gap-6 sm:px-7 sm:py-8">
-              <div className="relative">
-                <p className="mb-2 flex items-center gap-2 text-sm font-medium text-[#ecd4a7]"><span className="h-px w-5 bg-current" /> {fullDate.format(parseCalendarDate(today))}</p>
-                <h1 className="text-3xl font-bold leading-tight md:text-4xl">يوم المكتب</h1>
-                <p className="mt-2 max-w-lg text-sm leading-7 text-[#d3e2dd]">تابع الجلسات والمواعيد والمهام المستحقة، من مساحة عمل واحدة.</p>
+          <main className="mx-auto max-w-[87rem] space-y-5 px-4 pt-4 pb-24 md:space-y-6 md:px-7 md:pt-7 xl:px-9">
+            <section className="mahdar-cover relative overflow-hidden rounded-2xl border px-5 py-6 sm:flex sm:min-h-56 sm:items-end sm:justify-between sm:gap-6 sm:px-8 sm:py-8 xl:min-h-64 xl:p-10">
+              <MahdarContour />
+              <div className="relative min-w-0">
+                <p className="mb-4 inline-flex min-h-7 items-center gap-2 rounded-full border border-[#93bb9f]/55 bg-[#0a332b]/70 px-3 text-xs font-semibold text-[#d9f3dc]">
+                  <span className="size-1.5 rounded-full bg-[#81dfb5]" aria-hidden /> المكتب القانوني
+                </p>
+                <p className="mb-3 flex items-center gap-2 text-sm font-medium text-[#f4d8a2]"><span className="h-px w-5 bg-current" /> {fullDate.format(parseCalendarDate(today))}</p>
+                <h1 className="text-[clamp(2rem,4.7vw,3.8rem)] font-bold leading-[1.13]">يوم المكتب</h1>
+                <p className="mt-3 max-w-lg text-sm leading-7 text-[#deeee2] sm:text-base">تابع الجلسات والمواعيد والمهام المستحقة، من مساحة عمل واحدة.</p>
               </div>
-              <Button asChild className="relative mt-5 min-h-11 w-full border border-[#ecd4a7] bg-[#ecd4a7] text-[#162f32] hover:bg-[#fae8c9] sm:mt-0 sm:w-auto">
+              <Button asChild className="relative mt-5 min-h-11 w-full border border-[#f3d9a1] bg-[#f3d9a1] text-[#0c3329] hover:bg-[#fff0c8] focus-visible:outline-[#f3d9a1] sm:mt-0 sm:w-auto">
                 <Link href="/dashboard/agenda"><CalendarDays aria-hidden size={18} /> فتح الأجندة</Link>
               </Button>
             </section>
             <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-              {tiles.map(({ label, count, href, icon: Icon }) => (
-                <Link key={href} href={href} className="group min-w-0 rounded-xl border bg-card p-3.5 outline-offset-2 hover:border-primary/45 focus-visible:outline-2 sm:p-4">
+              {tiles.map(({ tone, label, count, href, icon: Icon }) => (
+                <Link key={href} href={href} data-tone={tone} className="mahdar-metric mahdar-paper group min-w-0 rounded-xl border bg-card p-3.5 transition-[box-shadow,border-color] hover:border-primary/45 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground"><Icon size={17} aria-hidden /></span>
-                    <span className="rounded px-1 pt-1 text-2xl font-bold tabular-nums">{number.format(count)}</span>
+                    <span className="mahdar-metric-icon grid size-9 shrink-0 place-items-center rounded-lg"><Icon size={17} aria-hidden /></span>
+                    <span className="rounded px-1 pt-0.5 text-[1.7rem] font-bold leading-none tabular-nums">{number.format(count)}</span>
                   </div>
-                  <p className="mt-3 text-sm font-semibold leading-5 text-muted-foreground group-hover:text-foreground">{label}</p>
+                  <p className="mt-4 text-sm font-semibold leading-5 text-muted-foreground group-hover:text-foreground">{label}</p>
                 </Link>
               ))}
             </div>

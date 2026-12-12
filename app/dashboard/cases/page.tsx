@@ -4,12 +4,13 @@ import { parseCalendarDate } from "@/lib/calendar-date"
 import type React from "react"
 
 import { useState } from "react"
-import { Plus, Briefcase, DollarSign, Calendar, Paperclip, Users } from "lucide-react"
+import { Plus, Briefcase, DollarSign, Calendar, Paperclip, Pencil, Trash2, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { DashboardHeader } from "@/components/dashboard-header"
+import { OfficePageHero } from "@/components/office-page-hero"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { useData } from "@/lib/data-context"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -123,11 +124,7 @@ export default function CasesPage() {
         <DashboardHeader />
         <main className="flex-1 p-4 md:p-8 overflow-auto">
           <div className="max-w-7xl mx-auto space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-3xl font-bold text-foreground mb-2">القضايا</h1>
-                <p className="text-muted-foreground">إدارة ومتابعة القضايا القانونية</p>
-              </div>
+            <OfficePageHero title="القضايا" eyebrow="سجل القضايا" description="تابع حالة القضية ومرفقاتها وأتعابها من ملف واحد." icon={Briefcase} tone="iris">
               <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
                 <DialogTrigger asChild>
                   <Button className="gap-2" onClick={resetForm}>
@@ -135,24 +132,24 @@ export default function CasesPage() {
                     إضافة قضية
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogContent className="max-w-2xl max-h-[88dvh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle>{editingCase ? "تعديل القضية" : "إضافة قضية جديدة"}</DialogTitle>
                   </DialogHeader>
                   <form onSubmit={handleSubmit} className="space-y-4">
                     {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
-                        <Label>اسم القضية</Label>
-                        <Input
+                        <Label htmlFor="case-title">اسم القضية</Label>
+                        <Input id="case-title"
                           required
                           value={formData.name}
                           onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>رقم القضية</Label>
-                        <Input
+                        <Label htmlFor="case-number">رقم القضية</Label>
+                        <Input id="case-number"
                           required
                           value={formData.caseNumber}
                           onChange={(e) => setFormData({ ...formData, caseNumber: e.target.value })}
@@ -160,7 +157,7 @@ export default function CasesPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
                         <Label>نوع القضية</Label>
                         <Select
@@ -231,7 +228,7 @@ export default function CasesPage() {
                       />
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
                         <Label>تاريخ الجلسة القادمة</Label>
                         <Input
@@ -250,7 +247,7 @@ export default function CasesPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
                         <Label>الأتعاب المتفق عليها</Label>
                         <Input
@@ -287,36 +284,36 @@ export default function CasesPage() {
                   </form>
                 </DialogContent>
               </Dialog>
-            </div>
+            </OfficePageHero>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <Card className="p-6 bg-gradient-to-br from-green-500/10 to-green-600/5 border-green-500/20">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+              <Card className="p-6 bg-emerald-500/7 border-emerald-600/25">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">القضايا النشطة</p>
-                    <p className="text-3xl font-bold text-green-600">{activeCases}</p>
+                    <p className="text-xl font-bold sm:text-3xl text-green-600">{activeCases}</p>
                   </div>
-                  <Briefcase className="w-12 h-12 text-green-500/50" />
+                  <Briefcase className="hidden size-10 sm:block text-green-500/50" />
                 </div>
               </Card>
 
-              <Card className="p-6 bg-gradient-to-br from-blue-500/10 to-blue-600/5 border-blue-500/20">
+              <Card className="p-6 bg-sky-500/7 border-sky-600/25">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">إجمالي الأتعاب</p>
-                    <p className="text-3xl font-bold text-blue-600">{totalFees.toLocaleString()}</p>
+                    <p className="text-xl font-bold sm:text-3xl text-blue-600">{totalFees.toLocaleString()}</p>
                   </div>
-                  <DollarSign className="w-12 h-12 text-blue-500/50" />
+                  <DollarSign className="hidden size-10 sm:block text-blue-500/50" />
                 </div>
               </Card>
 
-              <Card className="p-6 bg-gradient-to-br from-purple-500/10 to-purple-600/5 border-purple-500/20">
+              <Card className="p-6 bg-violet-500/7 border-violet-600/25">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">المبالغ المحصلة</p>
-                    <p className="text-3xl font-bold text-purple-600">{totalPaid.toLocaleString()}</p>
+                    <p className="text-xl font-bold sm:text-3xl text-purple-600">{totalPaid.toLocaleString()}</p>
                   </div>
-                  <DollarSign className="w-12 h-12 text-purple-500/50" />
+                  <DollarSign className="hidden size-10 sm:block text-purple-500/50" />
                 </div>
               </Card>
             </div>
@@ -325,14 +322,13 @@ export default function CasesPage() {
               {cases.map((caseItem) => (
                 <Card
                   key={caseItem.id}
-                  className="p-6 hover:shadow-lg transition-all duration-300 hover:scale-105 cursor-pointer"
-                  onClick={() => handleEdit(caseItem)}
+                  className="h-full border-t-2 border-t-primary/30 p-4 sm:p-5"
                 >
                   <div className="space-y-4">
                     <div className="flex items-start justify-between">
-                      <div className="flex-1">
-                        <h3 className="font-bold text-lg mb-1">{caseItem.name}</h3>
-                        <p className="text-sm text-muted-foreground">رقم: {caseItem.caseNumber}</p>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="mb-1 break-words text-lg font-bold">{caseItem.name}</h3>
+                        <p className="text-sm text-muted-foreground">رقم الملف: <bdi>{caseItem.caseNumber}</bdi></p>
                       </div>
                       <Badge className={getStatusColor(caseItem.status)}>{caseItem.status}</Badge>
                     </div>
@@ -374,14 +370,20 @@ export default function CasesPage() {
                       </div>
                     </div>
 
-                    <Button type="button" variant="outline" className="w-full min-h-11"
-                      onClick={(event) => { event.stopPropagation(); setAttachmentCase(caseItem) }}>
+                    <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+                    <Button type="button" variant="outline" className="min-h-10 flex-1"
+                      onClick={() => handleEdit(caseItem)}>
+                      <Pencil aria-hidden className="size-4" /> تعديل
+                    </Button>
+                    <Button type="button" variant="outline" className="min-h-10 flex-1"
+                      onClick={() => setAttachmentCase(caseItem)}>
                       <Paperclip aria-hidden className="size-4" /> المرفقات
                     </Button>
                     <Button
-                      variant="destructive"
-                      size="sm"
-                      className="w-full"
+                      variant="ghost"
+                      size="icon"
+                      aria-label="حذف القضية"
+                      className="text-destructive hover:bg-destructive/10 hover:text-destructive"
                       onClick={async (e) => {
                         e.stopPropagation()
                         if (confirm("هل أنت متأكد من حذف هذه القضية؟")) {
@@ -390,8 +392,9 @@ export default function CasesPage() {
                         }
                       }}
                     >
-                      حذف القضية
+                      <Trash2 className="size-4" aria-hidden="true" />
                     </Button>
+                    </div>
                   </div>
                 </Card>
               ))}

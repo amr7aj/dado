@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { DashboardHeader } from "@/components/dashboard-header"
+import { OfficePageHero } from "@/components/office-page-hero"
 import { NotificationCard } from "@/components/notification-card"
 import { useAppointments } from "@/lib/appointments-context"
 import { generateNotifications } from "@/lib/notifications"
@@ -51,14 +52,11 @@ export default function NotificationsPage() {
         <div className="min-w-0 flex-1 flex flex-col">
           <DashboardHeader />
 
-          <main className="flex-1 p-4 md:p-6 space-y-6">
-            <div>
-              <h1 className="text-3xl font-bold text-primary mb-2">التنبيهات</h1>
-              <p className="text-muted-foreground">تنبيهات المواعيد القادمة والتذكيرات</p>
-            </div>
+          <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
+            <OfficePageHero title="التنبيهات" eyebrow="مواعيد تستدعي انتباهك" description="راجع المواعيد الفائتة واليوم والأيام المقبلة." icon={Bell} tone="rose" />
 
             {allNotifications.length === 0 ? (
-              <Card className="border-primary/20 bg-card/90 backdrop-blur-sm">
+              <Card className="border-primary/20 bg-card">
                 <CardContent className="p-12 text-center">
                   <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
                   <h3 className="text-lg font-semibold text-foreground mb-2">لا توجد تنبيهات</h3>
