@@ -1,3 +1,4 @@
+import { parseCalendarDate } from "@/lib/calendar-date"
 import type { Notification } from "@/lib/notifications"
 import { Card, CardContent } from "@/components/ui/card"
 import { Bell, Clock, Calendar, AlertCircle } from "lucide-react"
@@ -81,7 +82,7 @@ export function NotificationCard({ notification }: NotificationCardProps) {
               <div className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
                 <span>
-                  {new Date(notification.date).toLocaleDateString("ar-EG", {
+                  {parseCalendarDate(notification.date).toLocaleDateString("ar-EG", {
                     weekday: "long",
                     year: "numeric",
                     month: "long",

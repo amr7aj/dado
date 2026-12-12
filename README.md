@@ -1,30 +1,19 @@
-# Lawyer agenda website
+# دادو | أجندة المحامي
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+واجهة عربية لتجربة تنظيم مواعيد الجلسات والقضايا والموكّلين والمهام. تُعرض تنبيهات المواعيد داخل الواجهة، ولا تُرسل إشعارات إلى الهاتف أو البريد.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/amr7ajs-projects-5de56745/v0-lawyer-agenda-website)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/bMXIDneyknj)
+**نسخة عرض، لا تُستخدم لملفات مكتب فعلية.** الحساب والسجلات موجودان في المتصفح فقط. لا توجد مزامنة، صلاحيات خادم، أو نسخ احتياطية. جرّبها بأسماء وهمية وكلمة مرور لا تستعملها في أي حساب آخر. عند التشغيل على عنوان جديد، لن تظهر بيانات محفوظة على عنوان آخر.
 
-## Overview
+## التشغيل والفحص
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+تحتاج Node.js 22.18+ وpnpm 11.
 
-## Deployment
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm typecheck
+pnpm test
+pnpm build
+```
 
-Your project is live at:
-
-**[https://vercel.com/amr7ajs-projects-5de56745/v0-lawyer-agenda-website](https://vercel.com/amr7ajs-projects-5de56745/v0-lawyer-agenda-website)**
-
-## Build your app
-
-Continue building your app on:
-
-**[https://v0.app/chat/bMXIDneyknj](https://v0.app/chat/bMXIDneyknj)**
-
-## How It Works
-
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+للاستخدام الفعلي يلزم تسجيل دخول على الخادم، وعزل بيانات المكاتب، وصلاحيات وصول، وتدقيق ونسخ احتياطي قبل إدخال أي بيانات حقيقية.

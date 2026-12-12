@@ -13,8 +13,8 @@ export function NotificationBadge() {
   const unreadCount = notifications.length
 
   return (
-    <Link href="/dashboard/notifications">
-      <Button variant="ghost" size="icon" className="relative">
+    <Button asChild variant="ghost" size="icon" className="relative">
+      <Link href="/dashboard/notifications" aria-label="تنبيهات المواعيد">
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
           <Badge
@@ -24,7 +24,7 @@ export function NotificationBadge() {
             {unreadCount > 9 ? "9+" : unreadCount}
           </Badge>
         )}
-      </Button>
-    </Link>
+      </Link>
+    </Button>
   )
 }

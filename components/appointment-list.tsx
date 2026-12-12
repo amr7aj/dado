@@ -1,5 +1,6 @@
 "use client"
 
+import { parseCalendarDate } from "@/lib/calendar-date"
 import type { Appointment } from "@/lib/types"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -61,7 +62,7 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
           className="border-primary/20 bg-card/90 backdrop-blur-sm hover:shadow-lg transition-shadow"
         >
           <CardContent className="p-6">
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-start">
               <div className="flex-1 space-y-3">
                 <div className="flex items-start gap-3">
                   <div className="w-10 h-10 bg-secondary/20 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -87,7 +88,7 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Clock className="w-4 h-4" />
-                    <span>{appointment.time}</span>
+                    <span>{!selectedDate && <>{parseCalendarDate(appointment.date).toLocaleDateString("ar-EG")} · </>}<bdi>{appointment.time}</bdi></span>
                   </div>
                   {appointment.location && (
                     <div className="flex items-center gap-2 text-muted-foreground">
@@ -123,7 +124,7 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
                 )}
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-wrap gap-2 sm:flex-col">
                 {appointment.status === "scheduled" && (
                   <Button size="sm" variant="outline" onClick={() => handleComplete(appointment.id)} className="gap-2">
                     <CheckCircle className="w-4 h-4" />
@@ -133,7 +134,8 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
                 <Button
                   size="sm"
                   variant="outline"
-                  onClick={() => deleteAppointment(appointment.id)}
+                  aria-label="حذف الموعد"
+                  onClick={() => { if (window.confirm("حذف الموعد؟ لا يمكن التراجع.")) deleteAppointment(appointment.id) }}
                   className="gap-2 text-destructive hover:text-destructive"
                 >
                   <Trash2 className="w-4 h-4" />

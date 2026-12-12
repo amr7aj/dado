@@ -1,7 +1,8 @@
 "use client"
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
-import type { Case, Task, LawyerProfile } from "./types"
+import type { Case, Task, LawyerProfile, Client, Appointment } from "./types"
+import { readList, readLocal } from "./demo-storage"
 import { useAuth } from "./auth-context"
 
 interface DataContextType {
@@ -18,8 +19,8 @@ interface DataContextType {
   searchAll: (query: string) => {
     cases: Case[]
     tasks: Task[]
-    clients: any[]
-    appointments: any[]
+    clients: Client[]
+    appointments: Appointment[]
   }
 }
 
@@ -32,15 +33,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
 
   useEffect(() => {
-    if (user) {
-      const storedCases = localStorage.getItem(`cases-${user.id}`)
-      const storedTasks = localStorage.getItem(`tasks-${user.id}`)
-      const storedProfile = localStorage.getItem(`profile-${user.id}`)
-
-      if (storedCases) setCases(JSON.parse(storedCases))
-      if (storedTasks) setTasks(JSON.parse(storedTasks))
-      if (storedProfile) setProfile(JSON.parse(storedProfile))
-    }
+    setCases(user ? readList<Case>(`cases-${user.id}`) : [])
+    setTasks(user ? readList<Task>(`tasks-${user.id}`) : [])
+    setProfile(user ? readLocal<LawyerProfile | null>(`profile-${user.id}`, null) : null)
   }, [user])
 
   const saveCases = (newCases: Case[]) => {
@@ -68,7 +63,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     if (!user) return
     const newCase: Case = {
       ...caseData,
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
       userId: user.id,
     }
@@ -87,7 +82,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     if (!user) return
     const newTask: Task = {
       ...task,
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
       userId: user.id,
     }
@@ -107,7 +102,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const newProfile: LawyerProfile = {
       ...profile,
       ...profileData,
-      id: profile?.id || Date.now().toString(),
+      id: profile?.id || crypto.randomUUID(),
       userId: user.id,
     } as LawyerProfile
     saveProfile(newProfile)
@@ -130,19 +125,17 @@ export function DataProvider({ children }: { children: ReactNode }) {
         t.caseName?.toLowerCase().includes(lowerQuery),
     )
 
-    const storedClients = localStorage.getItem(`clients-${user?.id}`)
-    const clients = storedClients ? JSON.parse(storedClients) : []
+    const clients = user ? readList<Client>(`clients-${user.id}`) : []
     const filteredClients = clients.filter(
-      (c: any) =>
+      (c) =>
         c.name.toLowerCase().includes(lowerQuery) ||
         c.phone.toLowerCase().includes(lowerQuery) ||
         c.email?.toLowerCase().includes(lowerQuery),
     )
 
-    const storedAppointments = localStorage.getItem(`appointments-${user?.id}`)
-    const appointments = storedAppointments ? JSON.parse(storedAppointments) : []
+    const appointments = user ? readList<Appointment>(`appointments-${user.id}`) : []
     const filteredAppointments = appointments.filter(
-      (a: any) =>
+      (a) =>
         a.clientName.toLowerCase().includes(lowerQuery) ||
         a.title.toLowerCase().includes(lowerQuery) ||
         a.caseNumber?.toLowerCase().includes(lowerQuery),

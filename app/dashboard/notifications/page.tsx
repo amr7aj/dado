@@ -48,10 +48,10 @@ export default function NotificationsPage() {
       <div className="flex min-h-screen">
         <DashboardSidebar />
 
-        <div className="flex-1 flex flex-col">
+        <div className="min-w-0 flex-1 flex flex-col">
           <DashboardHeader />
 
-          <main className="flex-1 p-6 space-y-6">
+          <main className="flex-1 p-4 md:p-6 space-y-6">
             <div>
               <h1 className="text-3xl font-bold text-primary mb-2">التنبيهات</h1>
               <p className="text-muted-foreground">تنبيهات المواعيد القادمة والتذكيرات</p>
@@ -62,12 +62,12 @@ export default function NotificationsPage() {
                 <CardContent className="p-12 text-center">
                   <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
                   <h3 className="text-lg font-semibold text-foreground mb-2">لا توجد تنبيهات</h3>
-                  <p className="text-muted-foreground">جميع مواعيدك منظمة! لا توجد تنبيهات عاجلة في الوقت الحالي.</p>
+                  <p className="text-muted-foreground">لا توجد مواعيد تستدعي التنبيه الآن.</p>
                 </CardContent>
               </Card>
             ) : (
               <Tabs defaultValue="all" className="space-y-6">
-                <TabsList className="bg-card/90 backdrop-blur-sm border border-border">
+                <TabsList className="h-auto max-w-full flex-wrap justify-start gap-1 bg-card border border-border">
                   <TabsTrigger value="all" className="gap-2">
                     <Bell className="w-4 h-4" />
                     الكل ({allNotifications.length})

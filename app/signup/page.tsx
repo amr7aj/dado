@@ -9,14 +9,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Scale, Mail, Lock, User, AlertCircle, Eye, EyeOff, Key } from "lucide-react"
+import { Scale, Mail, Lock, User, AlertCircle, Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
-const REGISTRATION_CODE = "amr7ajabdal"
-
 export default function SignupPage() {
-  const [registrationCode, setRegistrationCode] = useState("")
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
@@ -39,20 +36,14 @@ export default function SignupPage() {
     setError("")
     setIsLoading(true)
 
-    if (registrationCode !== REGISTRATION_CODE) {
-      setError("رمز التسجيل غير صحيح. يرجى التواصل مع الإدارة للحصول على رمز التسجيل.")
-      setIsLoading(false)
-      return
-    }
-
-    if (!name || !email || !password || !confirmPassword) {
+    if (!name.trim() || !email.trim() || !password || !confirmPassword) {
       setError("يرجى ملء جميع الحقول")
       setIsLoading(false)
       return
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(email.trim())) {
       setError("يرجى إدخال بريد إلكتروني صحيح (مثال: name@gmail.com)")
       setIsLoading(false)
       return
@@ -64,16 +55,16 @@ export default function SignupPage() {
       return
     }
 
-    if (password.length < 6) {
-      setError("كلمة المرور يجب أن تكون 6 أحرف على الأقل")
+    if (password.length < 8) {
+      setError("كلمة المرور يجب أن تكون 8 أحرف على الأقل")
       setIsLoading(false)
       return
     }
 
-    const success = await signup(name, email, password)
+    const success = await signup(name.trim(), email.trim(), password)
 
     if (!success) {
-      setError("البريد الإلكتروني مستخدم بالفعل. يرجى تسجيل الدخول أو استخدام بريد آخر.")
+      setError("تعذّر إنشاء الحساب. تأكد أن البريد غير مستخدم وأن المتصفح يسمح بالتخزين.")
     }
 
     setIsLoading(false)
@@ -83,15 +74,15 @@ export default function SignupPage() {
     <div className="min-h-screen flex items-center justify-center p-4">
       <AuthBackground />
 
-      <Card className="w-full max-w-md shadow-2xl border-primary/20 bg-card/95 backdrop-blur-sm animate-in fade-in slide-in-from-bottom-4 duration-700 hover:shadow-3xl transition-shadow">
+      <Card className="w-full max-w-md shadow-sm border-primary/20 bg-card/95 duration-700 transition-shadow">
         <CardHeader className="space-y-3 text-center">
-          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-secondary to-secondary/80 rounded-full flex items-center justify-center mb-2 animate-in zoom-in duration-500 shadow-lg">
+          <div className="mx-auto w-16 h-16 bg-secondary rounded-full flex items-center justify-center mb-2 duration-500 shadow-lg">
             <Scale className="w-8 h-8 text-secondary-foreground" />
           </div>
-          <CardTitle className="text-3xl font-bold text-primary animate-in fade-in duration-700">
+          <CardTitle className="text-3xl font-bold text-primary duration-700">
             إنشاء حساب جديد
           </CardTitle>
-          <CardDescription className="text-base animate-in fade-in duration-700 delay-100">
+          <CardDescription className="text-base duration-700 delay-100">
             انضم إلى نظام إدارة المواعيد القانونية
           </CardDescription>
         </CardHeader>
@@ -99,33 +90,13 @@ export default function SignupPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 duration-300">
                 <AlertCircle className="w-5 h-5 flex-shrink-0" />
                 <p className="text-sm">{error}</p>
               </div>
             )}
 
-            <div className="space-y-2 animate-in slide-in-from-right-4 duration-500">
-              <Label htmlFor="registrationCode" className="text-base flex items-center gap-2">
-                <Key className="w-4 h-4" />
-                رمز التسجيل
-              </Label>
-              <div className="relative">
-                <Key className="absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground transition-colors" />
-                <Input
-                  id="registrationCode"
-                  type="text"
-                  placeholder="أدخل رمز التسجيل الخاص"
-                  value={registrationCode}
-                  onChange={(e) => setRegistrationCode(e.target.value.trim())}
-                  className="pr-10 h-11 text-base transition-all duration-300 focus:scale-[1.02] font-mono"
-                  disabled={isLoading}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground">يرجى إدخال رمز التسجيل الذي حصلت عليه من الإدارة</p>
-            </div>
-
-            <div className="space-y-2 animate-in slide-in-from-right-4 duration-500 delay-75">
+            <div className="space-y-2 duration-500 delay-75">
               <Label htmlFor="name" className="text-base">
                 الاسم الكامل
               </Label>
@@ -143,7 +114,7 @@ export default function SignupPage() {
               </div>
             </div>
 
-            <div className="space-y-2 animate-in slide-in-from-right-4 duration-500 delay-150">
+            <div className="space-y-2 duration-500 delay-150">
               <Label htmlFor="email" className="text-base">
                 البريد الإلكتروني
               </Label>
@@ -161,7 +132,7 @@ export default function SignupPage() {
               </div>
             </div>
 
-            <div className="space-y-2 animate-in slide-in-from-right-4 duration-500 delay-200">
+            <div className="space-y-2 duration-500 delay-200">
               <Label htmlFor="password" className="text-base">
                 كلمة المرور
               </Label>
@@ -187,7 +158,7 @@ export default function SignupPage() {
               </div>
             </div>
 
-            <div className="space-y-2 animate-in slide-in-from-right-4 duration-500 delay-250">
+            <div className="space-y-2 duration-500 delay-250">
               <Label htmlFor="confirmPassword" className="text-base">
                 تأكيد كلمة المرور
               </Label>
@@ -215,13 +186,13 @@ export default function SignupPage() {
 
             <Button
               type="submit"
-              className="w-full h-11 text-base font-semibold bg-gradient-to-r from-secondary to-secondary/90 hover:from-secondary/90 hover:to-secondary text-secondary-foreground shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] animate-in fade-in duration-500 delay-300"
+              className="w-full h-11 text-base font-semibold bg-secondary hover:bg-secondary/90 text-secondary-foreground shadow-lg hover:shadow-xl transition-all duration-300 duration-500 delay-300"
               disabled={isLoading}
             >
               {isLoading ? "جاري إنشاء الحساب..." : "إنشاء حساب"}
             </Button>
 
-            <div className="text-center pt-2 animate-in fade-in duration-500 delay-400">
+            <div className="text-center pt-2 duration-500 delay-400">
               <p className="text-sm text-muted-foreground">
                 لديك حساب بالفعل؟{" "}
                 <Link

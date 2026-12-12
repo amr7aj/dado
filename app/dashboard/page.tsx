@@ -1,5 +1,8 @@
 "use client"
 
+import { dateKey, parseCalendarDate } from "@/lib/calendar-date"
+import Link from "next/link"
+import { Button } from "@/components/ui/button"
 import { useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
@@ -35,9 +38,9 @@ export default function DashboardPage() {
   }
 
   const todayAppointments = getTodayAppointments()
-  const upcomingAppointments = getUpcomingAppointments().slice(0, 5)
+  const upcomingAppointments = getUpcomingAppointments().filter((appointment) => appointment.date > dateKey())
   const completedThisMonth = appointments.filter((apt) => {
-    const aptDate = new Date(apt.date)
+    const aptDate = parseCalendarDate(apt.date)
     const now = new Date()
     return (
       apt.status === "completed" && aptDate.getMonth() === now.getMonth() && aptDate.getFullYear() === now.getFullYear()
@@ -51,11 +54,14 @@ export default function DashboardPage() {
       <div className="flex min-h-screen">
         <DashboardSidebar />
 
-        <div className="flex-1 flex flex-col lg:mr-0">
+        <div className="min-w-0 flex-1 flex flex-col lg:mr-0">
           <DashboardHeader />
 
           <main className="flex-1 p-4 md:p-6 space-y-6">
-            {/* Stats Grid */}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div><h2 className="text-2xl font-bold text-primary">نظرة على المكتب</h2><p className="text-sm text-muted-foreground">مواعيد اليوم وما ينتظرك خلال الأيام القادمة.</p></div>
+              <Button asChild><Link href="/dashboard/agenda">فتح الأجندة</Link></Button>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 animate-slide-in-up">
               <StatCard
                 title="المواعيد اليوم"
@@ -87,14 +93,14 @@ export default function DashboardPage() {
 
             {/* Quick Actions */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
-              <Card className="border-primary/20 bg-card/90 backdrop-blur-sm animate-slide-in-up hover:shadow-lg transition-all duration-300">
+              <Card className="border-primary/20 bg-card/90 hover:shadow-lg transition-all duration-300">
                 <CardHeader>
                   <CardTitle className="text-lg md:text-xl">المواعيد القادمة</CardTitle>
                   <CardDescription>جلساتك المجدولة للأيام القادمة</CardDescription>
                 </CardHeader>
                 <CardContent>
                   {upcomingAppointments.length > 0 ? (
-                    <AppointmentList appointments={upcomingAppointments} />
+                    <AppointmentList appointments={upcomingAppointments.slice(0, 5)} />
                   ) : (
                     <div className="text-center py-8">
                       <Calendar className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
@@ -105,7 +111,7 @@ export default function DashboardPage() {
                 </CardContent>
               </Card>
 
-              <Card className="border-primary/20 bg-card/90 backdrop-blur-sm animate-slide-in-up hover:shadow-lg transition-all duration-300">
+              <Card className="border-primary/20 bg-card/90 hover:shadow-lg transition-all duration-300">
                 <CardHeader>
                   <CardTitle className="text-lg md:text-xl">مواعيد اليوم</CardTitle>
                   <CardDescription>الجلسات المجدولة لهذا اليوم</CardDescription>
@@ -117,7 +123,7 @@ export default function DashboardPage() {
                     <div className="text-center py-8">
                       <Clock className="w-12 h-12 text-muted-foreground mx-auto mb-3" />
                       <p className="text-muted-foreground">لا توجد مواعيد اليوم</p>
-                      <p className="text-sm text-muted-foreground mt-1">استمتع بيومك!</p>
+                      <p className="text-sm text-muted-foreground mt-1">المواعيد المسجّلة لهذا اليوم ستظهر هنا.</p>
                     </div>
                   )}
                 </CardContent>
@@ -125,10 +131,10 @@ export default function DashboardPage() {
             </div>
 
             {/* Welcome Message */}
-            <Card className="border-secondary/30 bg-gradient-to-br from-secondary/10 to-secondary/5 backdrop-blur-sm animate-slide-in-up hover:shadow-lg transition-all duration-300">
+            <Card className="border-secondary/30 bg-gradient-to-br from-secondary/10 to-secondary/5 hover:shadow-lg transition-all duration-300">
               <CardContent className="p-4 md:p-6">
                 <div className="flex flex-col sm:flex-row items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-secondary to-secondary/80 rounded-lg flex items-center justify-center flex-shrink-0 shadow-lg">
+                  <div className="w-12 h-12 bg-secondary rounded-lg flex items-center justify-center flex-shrink-0 shadow-lg">
                     <CheckCircle className="w-6 h-6 text-secondary-foreground" />
                   </div>
                   <div className="space-y-2">

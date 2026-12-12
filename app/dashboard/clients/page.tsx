@@ -82,10 +82,10 @@ export default function ClientsPage() {
       <div className="flex min-h-screen">
         <DashboardSidebar />
 
-        <div className="flex-1 flex flex-col">
+        <div className="min-w-0 flex-1 flex flex-col">
           <DashboardHeader />
 
-          <main className="flex-1 p-6 space-y-6">
+          <main className="flex-1 p-4 md:p-6 space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-bold text-primary mb-2">العملاء</h1>

@@ -1,7 +1,9 @@
 "use client"
 
+import { dateKey } from "@/lib/calendar-date"
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
 import type { Appointment, Client } from "./types"
+import { readList } from "./demo-storage"
 import { useAuth } from "./auth-context"
 
 interface AppointmentsContextType {
@@ -10,7 +12,7 @@ interface AppointmentsContextType {
   addAppointment: (appointment: Omit<Appointment, "id" | "createdAt" | "userId">) => void
   updateAppointment: (id: string, appointment: Partial<Appointment>) => void
   deleteAppointment: (id: string) => void
-  addClient: (client: Omit<Client, "id">) => void
+  addClient: (client: Omit<Client, "id">) => Client | undefined
   updateClient: (id: string, client: Partial<Client>) => void
   deleteClient: (id: string) => void
   getAppointmentsByDate: (date: string) => Appointment[]
@@ -26,17 +28,8 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
 
   useEffect(() => {
-    if (user) {
-      const storedAppointments = localStorage.getItem(`appointments-${user.id}`)
-      const storedClients = localStorage.getItem(`clients-${user.id}`)
-
-      if (storedAppointments) {
-        setAppointments(JSON.parse(storedAppointments))
-      }
-      if (storedClients) {
-        setClients(JSON.parse(storedClients))
-      }
-    }
+    setAppointments(user ? readList<Appointment>(`appointments-${user.id}`) : [])
+    setClients(user ? readList<Client>(`clients-${user.id}`) : [])
   }, [user])
 
   const saveAppointments = (newAppointments: Appointment[]) => {
@@ -58,7 +51,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
 
     const newAppointment: Appointment = {
       ...appointment,
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
       createdAt: new Date().toISOString(),
       userId: user.id,
     }
@@ -76,11 +69,13 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
   }
 
   const addClient = (client: Omit<Client, "id">) => {
+    if (!user) return
     const newClient: Client = {
       ...client,
-      id: Date.now().toString(),
+      id: crypto.randomUUID(),
     }
     saveClients([...clients, newClient])
+    return newClient
   }
 
   const updateClient = (id: string, updatedData: Partial<Client>) => {
@@ -93,16 +88,16 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
   }
 
   const getAppointmentsByDate = (date: string) => {
-    return appointments.filter((apt) => apt.date === date)
+    return appointments.filter((apt) => apt.date === date).sort((a, b) => a.time.localeCompare(b.time))
   }
 
   const getTodayAppointments = () => {
-    const today = new Date().toISOString().split("T")[0]
-    return appointments.filter((apt) => apt.date === today && apt.status === "scheduled")
+    const today = dateKey()
+    return getAppointmentsByDate(today).filter((apt) => apt.status === "scheduled")
   }
 
   const getUpcomingAppointments = () => {
-    const today = new Date().toISOString().split("T")[0]
+    const today = dateKey()
     return appointments
       .filter((apt) => apt.date >= today && apt.status === "scheduled")
       .sort((a, b) => {

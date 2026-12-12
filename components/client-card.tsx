@@ -25,11 +25,11 @@ export function ClientCard({ client, appointmentCount, onEdit, onDelete, onViewD
   }
 
   return (
-    <Card className="border-primary/20 bg-card/90 backdrop-blur-sm hover-lift hover:border-primary/30 transition-all duration-300 group overflow-hidden relative animate-fade-in-scale">
+    <Card className="border-primary/20 bg-card/90 hover-lift hover:border-primary/30 transition-all duration-300 group overflow-hidden relative animate-fade-in-scale">
       <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       <CardContent className="p-6 relative z-10">
         <div className="flex items-start gap-4">
-          <div className="w-14 h-14 bg-gradient-to-br from-secondary to-secondary/80 rounded-full flex items-center justify-center flex-shrink-0 text-secondary-foreground font-bold text-lg shadow-lg group-hover:scale-110 transition-transform duration-300">
+          <div className="w-14 h-14 bg-secondary rounded-full flex items-center justify-center flex-shrink-0 text-secondary-foreground font-bold text-lg shadow-lg transition-transform duration-300">
             {getInitials(client.name)}
           </div>
 

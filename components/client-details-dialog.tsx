@@ -1,5 +1,6 @@
 "use client"
 
+import { dateKey } from "@/lib/calendar-date"
 import type { Client } from "@/lib/types"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { useAppointments } from "@/lib/appointments-context"
@@ -20,7 +21,7 @@ export function ClientDetailsDialog({ open, onOpenChange, client }: ClientDetail
 
   const clientAppointments = appointments.filter((apt) => apt.clientId === client.id)
   const upcomingAppointments = clientAppointments.filter(
-    (apt) => apt.status === "scheduled" && apt.date >= new Date().toISOString().split("T")[0],
+    (apt) => apt.status === "scheduled" && apt.date >= dateKey(),
   )
   const completedAppointments = clientAppointments.filter((apt) => apt.status === "completed")
 

@@ -1,6 +1,8 @@
 "use client"
 
+import { dateKey } from "@/lib/calendar-date"
 import type React from "react"
+import type { Appointment } from "@/lib/types"
 
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
@@ -21,6 +23,7 @@ interface AppointmentFormProps {
 
 export function AppointmentForm({ open, onOpenChange, selectedDate }: AppointmentFormProps) {
   const { addAppointment, clients, addClient } = useAppointments()
+  const [error, setError] = useState("")
   const [isNewClient, setIsNewClient] = useState(false)
   const [hasNextAppointment, setHasNextAppointment] = useState(false)
 
@@ -32,9 +35,9 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
     newClientEmail: "",
     title: "",
     description: "",
-    date: selectedDate || new Date().toISOString().split("T")[0],
+    date: selectedDate || dateKey(),
     time: "09:00",
-    type: "court-session" as const,
+    type: "court-session" as Appointment["type"],
     location: "",
     caseNumber: "",
     nextAppointmentDate: "",
@@ -45,28 +48,32 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
 
-    let clientId = formData.clientId
-    let clientName = formData.clientName
+    setError("")
+    if (!formData.title.trim() || !formData.date || !formData.time) {
+      setError("أدخل عنوان الموعد وتاريخه ووقته.")
+      return
+    }
 
-    if (isNewClient && formData.newClientName) {
-      addClient({
-        name: formData.newClientName,
-        phone: formData.newClientPhone,
-        email: formData.newClientEmail,
-      })
-      clientId = Date.now().toString()
-      clientName = formData.newClientName
-    } else {
-      const selectedClient = clients.find((c) => c.id === formData.clientId)
-      if (selectedClient) {
-        clientName = selectedClient.name
-      }
+    if (hasNextAppointment && (!formData.nextAppointmentDate || !formData.nextAppointmentTime ||
+      `${formData.nextAppointmentDate}T${formData.nextAppointmentTime}` <= `${formData.date}T${formData.time}`)) {
+      setError("اختر تاريخاً ووقتاً للموعد التالي بعد الموعد الأول.")
+      return
+    }
+
+    const client = isNewClient
+      ? (formData.newClientName.trim() && formData.newClientPhone.trim()
+          ? addClient({ name: formData.newClientName.trim(), phone: formData.newClientPhone.trim(), email: formData.newClientEmail.trim() || undefined })
+          : undefined)
+      : clients.find((candidate) => candidate.id === formData.clientId)
+    if (!client) {
+      setError("اختر موكّلاً أو أضف اسمه ورقم هاتفه.")
+      return
     }
 
     addAppointment({
-      clientId,
-      clientName,
-      title: formData.title,
+      clientId: client.id,
+      clientName: client.name,
+      title: formData.title.trim(),
       description: formData.description,
       date: formData.date,
       time: formData.time,
@@ -92,7 +99,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
       newClientEmail: "",
       title: "",
       description: "",
-      date: selectedDate || new Date().toISOString().split("T")[0],
+      date: selectedDate || dateKey(),
       time: "09:00",
       type: "court-session",
       location: "",
@@ -114,6 +121,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+          {error && <p role="alert" className="rounded-md bg-destructive/10 p-3 text-sm text-destructive">{error}</p>}
           <div className="flex items-center gap-2 mb-4">
             <Checkbox
               id="newClient"
@@ -211,7 +219,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
 
           <div className="space-y-2">
             <Label htmlFor="type">نوع الموعد *</Label>
-            <Select value={formData.type} onValueChange={(value: any) => setFormData({ ...formData, type: value })}>
+            <Select value={formData.type} onValueChange={(value: Appointment["type"]) => setFormData({ ...formData, type: value })}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>

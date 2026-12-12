@@ -2,6 +2,8 @@
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
 import { useRouter } from "next/navigation"
+import { makeDemoPassword, verifyDemoPassword, type DemoPassword } from "./demo-password"
+import { readList, readLocal } from "./demo-storage"
 
 interface User {
   id: string
@@ -11,15 +13,28 @@ interface User {
   blocked?: boolean
 }
 
+type Account = User & { password?: string; verifier?: DemoPassword }
+
 interface AuthContextType {
   user: User | null
-  login: (email: string, password: string, name?: string) => Promise<boolean>
+  login: (email: string, password: string) => Promise<boolean>
   signup: (name: string, email: string, password: string) => Promise<boolean>
   logout: () => void
   isLoading: boolean
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
+const accountsKey = "lawyer-agenda-users"
+const sessionKey = "lawyer-agenda-user"
+const normalizeEmail = (email: string) => email.trim().toLowerCase()
+
+function accountView({ id, name, email, registeredAt }: User): User {
+  return { id, name, email, registeredAt }
+}
+
+function accounts() {
+  return readList<Account>(accountsKey).filter((a) => a && typeof a.id === "string" && typeof a.email === "string")
+}
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
@@ -27,108 +42,61 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const router = useRouter()
 
   useEffect(() => {
-    const storedUser = localStorage.getItem("lawyer-agenda-user")
-    console.log("[v0] Checking stored user:", storedUser ? "Found" : "Not found")
-    if (storedUser) {
-      setUser(JSON.parse(storedUser))
-    }
+    const session = readLocal<Partial<User> | null>(sessionKey, null)
+    const account = accounts().find((a) => a.id === session?.id && !a.blocked)
+    setUser(account ? accountView(account) : null)
     setIsLoading(false)
   }, [])
 
-  const login = async (email: string, password: string, name?: string): Promise<boolean> => {
+  const openSession = (account: User) => {
+    const profile = accountView(account)
+    localStorage.setItem(sessionKey, JSON.stringify(profile))
+    setUser(profile)
+    router.replace("/dashboard")
+  }
+
+  const login = async (email: string, password: string) => {
     try {
-      console.log("[v0] Login attempt for email:", email)
-
-      const usersData = localStorage.getItem("lawyer-agenda-users")
-      const users = usersData ? JSON.parse(usersData) : []
-
-      console.log("[v0] Total registered users:", users.length)
-      console.log(
-        "[v0] Registered emails:",
-        users.map((u: any) => u.email),
-      )
-
-      const foundUser = users.find((u: any) => u.email === email && u.password === password)
-
-      if (foundUser) {
-        if (foundUser.blocked) {
-          console.log("[v0] User is blocked:", email)
-          return false
-        }
-
-        console.log("[v0] Login successful for:", email)
-        const userData = {
-          id: foundUser.id,
-          name: foundUser.name,
-          email: foundUser.email,
-          blocked: foundUser.blocked || false,
-        }
-        setUser(userData)
-        localStorage.setItem("lawyer-agenda-user", JSON.stringify(userData))
-        router.push("/dashboard")
-        return true
-      }
-
-      const emailExists = users.find((u: any) => u.email === email)
-      if (emailExists) {
-        console.log("[v0] Email found but password incorrect")
+      const match = accounts().find((a) => normalizeEmail(a.email) === normalizeEmail(email))
+      if (!match || match.blocked) return false
+      if (match.verifier) {
+        if (!(await verifyDemoPassword(password, match.verifier))) return false
       } else {
-        console.log("[v0] Email not found in system")
+        if (typeof match.password !== "string" || match.password !== password) return false
+        const verifier = await makeDemoPassword(password)
+        const current = accounts()
+        const previous = current.find((a) => a.id === match.id && a.password === password && !a.blocked)
+        if (!previous) return false
+        const upgraded: Account = { ...accountView(previous), verifier }
+        localStorage.setItem(accountsKey, JSON.stringify(current.map((a) => a.id === match.id ? upgraded : a)))
       }
-
-      return false
-    } catch (error) {
-      console.error("[v0] Login error:", error)
+      openSession(match)
+      return true
+    } catch {
       return false
     }
   }
 
-  const signup = async (name: string, email: string, password: string): Promise<boolean> => {
+  const signup = async (name: string, email: string, password: string) => {
     try {
-      console.log("[v0] Signup attempt for email:", email)
-
-      const usersData = localStorage.getItem("lawyer-agenda-users")
-      const users = usersData ? JSON.parse(usersData) : []
-
-      if (users.some((u: any) => u.email === email)) {
-        console.log("[v0] Email already exists:", email)
-        return false
-      }
-
-      const newUser = {
-        id: Date.now().toString(),
-        name,
-        email,
-        password,
-        registeredAt: new Date().toISOString(),
-        blocked: false,
-      }
-
-      users.push(newUser)
-      localStorage.setItem("lawyer-agenda-users", JSON.stringify(users))
-      console.log("[v0] User created successfully:", email)
-
-      const userData = {
-        id: newUser.id,
-        name: newUser.name,
-        email: newUser.email,
-        blocked: false,
-      }
-      setUser(userData)
-      localStorage.setItem("lawyer-agenda-user", JSON.stringify(userData))
-      router.push("/dashboard")
+      const normalized = normalizeEmail(email)
+      if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) || password.length < 8) return false
+      const verifier = await makeDemoPassword(password)
+      const current = accounts()
+      if (current.some((a) => normalizeEmail(a.email) === normalized)) return false
+      const account: Account = { id: crypto.randomUUID(), name: name.trim(), email: normalized, verifier, registeredAt: new Date().toISOString() }
+      localStorage.setItem(accountsKey, JSON.stringify([...current, account]))
+      openSession(account)
       return true
-    } catch (error) {
-      console.error("[v0] Signup error:", error)
+    } catch {
       return false
     }
   }
 
   const logout = () => {
-    console.log("[v0] User logged out")
+    localStorage.removeItem(sessionKey)
     setUser(null)
-    localStorage.removeItem("lawyer-agenda-user")
-    router.push("/")
+    router.replace("/")
   }
 
   return <AuthContext.Provider value={{ user, login, signup, logout, isLoading }}>{children}</AuthContext.Provider>
@@ -136,8 +104,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth() {
   const context = useContext(AuthContext)
-  if (context === undefined) {
-    throw new Error("useAuth must be used within an AuthProvider")
-  }
+  if (!context) throw new Error("useAuth must be used within an AuthProvider")
   return context
 }

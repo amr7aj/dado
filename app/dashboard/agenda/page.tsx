@@ -1,5 +1,6 @@
 "use client"
 
+import { dateKey, parseCalendarDate } from "@/lib/calendar-date"
 import { useState, useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
@@ -17,7 +18,7 @@ export default function AgendaPage() {
   const { user, isLoading } = useAuth()
   const router = useRouter()
   const { getAppointmentsByDate } = useAppointments()
-  const [selectedDate, setSelectedDate] = useState(new Date().toISOString().split("T")[0])
+  const [selectedDate, setSelectedDate] = useState(dateKey())
   const [isFormOpen, setIsFormOpen] = useState(false)
 
   useEffect(() => {
@@ -46,10 +47,10 @@ export default function AgendaPage() {
       <div className="flex min-h-screen">
         <DashboardSidebar />
 
-        <div className="flex-1 flex flex-col">
+        <div className="min-w-0 flex-1 flex flex-col">
           <DashboardHeader />
 
-          <main className="flex-1 p-6 space-y-6">
+          <main className="flex-1 p-4 md:p-6 space-y-6">
             <div className="flex items-center justify-between">
               <div>
                 <h1 className="text-3xl font-bold text-primary mb-2">الأجندة</h1>
@@ -73,7 +74,7 @@ export default function AgendaPage() {
                 <div className="mb-4">
                   <h2 className="text-xl font-semibold text-primary">
                     المواعيد في{" "}
-                    {new Date(selectedDate).toLocaleDateString("ar-EG", {
+                    {parseCalendarDate(selectedDate).toLocaleDateString("ar-EG", {
                       weekday: "long",
                       year: "numeric",
                       month: "long",
@@ -88,7 +89,7 @@ export default function AgendaPage() {
         </div>
       </div>
 
-      <AppointmentForm open={isFormOpen} onOpenChange={setIsFormOpen} selectedDate={selectedDate} />
+      <AppointmentForm key={selectedDate} open={isFormOpen} onOpenChange={setIsFormOpen} selectedDate={selectedDate} />
     </div>
   )
 }

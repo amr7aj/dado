@@ -40,24 +40,16 @@ export default function LoginPage() {
     }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailRegex.test(email)) {
+    if (!emailRegex.test(email.trim())) {
       setError("يرجى إدخال بريد إلكتروني صحيح")
       setIsLoading(false)
       return
     }
 
-    const success = await login(email, password)
+    const success = await login(email.trim(), password)
 
     if (!success) {
-      const usersData = localStorage.getItem("lawyer-agenda-users")
-      const users = usersData ? JSON.parse(usersData) : []
-      const foundUser = users.find((u: any) => u.email === email)
-
-      if (foundUser && foundUser.blocked) {
-        setError("تم حظر هذا الحساب. يرجى التواصل مع الإدارة.")
-      } else {
-        setError("البريد الإلكتروني أو كلمة المرور غير صحيحة. إذا لم يكن لديك حساب، يرجى إنشاء حساب جديد.")
-      }
+      setError("تعذّر الدخول. تأكد من البريد وكلمة المرور، واستعمل المتصفح الذي أنشأت عليه الحساب.")
     }
 
     setIsLoading(false)
@@ -67,29 +59,30 @@ export default function LoginPage() {
     <div className="min-h-screen flex items-center justify-center p-4">
       <AuthBackground />
 
-      <Card className="w-full max-w-md shadow-2xl border-primary/20 bg-card/95 backdrop-blur-sm animate-in fade-in slide-in-from-bottom-4 duration-700 hover:shadow-3xl transition-shadow">
+      <Card className="w-full max-w-md shadow-sm border-primary/20 bg-card/95 duration-700 transition-shadow">
         <CardHeader className="space-y-3 text-center">
-          <div className="mx-auto w-16 h-16 bg-gradient-to-br from-secondary to-secondary/80 rounded-full flex items-center justify-center mb-2 animate-in zoom-in duration-500 shadow-lg">
+          <div className="mx-auto w-16 h-16 bg-secondary rounded-full flex items-center justify-center mb-2 duration-500 shadow-lg">
             <Scale className="w-8 h-8 text-secondary-foreground" />
           </div>
-          <CardTitle className="text-3xl font-bold text-primary animate-in fade-in duration-700">
+          <CardTitle className="text-3xl font-bold text-primary duration-700">
             أجندة المحامي
           </CardTitle>
-          <CardDescription className="text-base animate-in fade-in duration-700 delay-100">
-            نظام إدارة المواعيد والجلسات القانونية
+          <CardDescription className="text-base duration-700 delay-100">
+            تابع مواعيد الجلسات والقضايا والمهام من مكان واحد
           </CardDescription>
+          <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">نسخة تجريبية على هذا المتصفح فقط. لا تستخدم بيانات موكّلين حقيقية.</p>
         </CardHeader>
 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 duration-300">
                 <AlertCircle className="w-5 h-5 flex-shrink-0" />
                 <p className="text-sm">{error}</p>
               </div>
             )}
 
-            <div className="space-y-2 animate-in slide-in-from-right-4 duration-500">
+            <div className="space-y-2 duration-500">
               <Label htmlFor="email" className="text-base">
                 البريد الإلكتروني
               </Label>
@@ -107,7 +100,7 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <div className="space-y-2 animate-in slide-in-from-right-4 duration-500 delay-100">
+            <div className="space-y-2 duration-500 delay-100">
               <Label htmlFor="password" className="text-base">
                 كلمة المرور
               </Label>
@@ -135,13 +128,13 @@ export default function LoginPage() {
 
             <Button
               type="submit"
-              className="w-full h-12 text-base font-semibold bg-gradient-to-r from-secondary to-secondary/90 hover:from-secondary/90 hover:to-secondary text-secondary-foreground shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] animate-in fade-in duration-500 delay-200"
+              className="w-full h-12 text-base font-semibold bg-secondary hover:bg-secondary/90 text-secondary-foreground shadow-lg hover:shadow-xl transition-all duration-300 duration-500 delay-200"
               disabled={isLoading}
             >
               {isLoading ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
             </Button>
 
-            <div className="text-center pt-2 animate-in fade-in duration-500 delay-300">
+            <div className="text-center pt-2 duration-500 delay-300">
               <p className="text-sm text-muted-foreground">
                 ليس لديك حساب؟{" "}
                 <Link

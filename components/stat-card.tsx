@@ -14,7 +14,7 @@ interface StatCardProps {
 
 export function StatCard({ title, value, icon: Icon, description, trend }: StatCardProps) {
   return (
-    <Card className="border-primary/20 bg-card/90 backdrop-blur-sm hover-lift hover:border-primary/40 transition-all duration-300 group overflow-hidden relative">
+    <Card className="border-primary/20 bg-card/90 hover-lift hover:border-primary/40 transition-all duration-300 group overflow-hidden relative">
       <div className="absolute inset-0 bg-gradient-to-br from-secondary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
       <CardContent className="p-6 relative z-10">
         <div className="flex items-start justify-between">
@@ -22,7 +22,7 @@ export function StatCard({ title, value, icon: Icon, description, trend }: StatC
             <p className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors">
               {title}
             </p>
-            <p className="text-3xl font-bold text-primary group-hover:scale-105 transition-transform duration-300 inline-block">
+            <p className="text-3xl font-bold text-primary transition-transform duration-300 inline-block">
               {value}
             </p>
             {description && <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>}
@@ -32,7 +32,7 @@ export function StatCard({ title, value, icon: Icon, description, trend }: StatC
               </p>
             )}
           </div>
-          <div className="w-12 h-12 bg-gradient-to-br from-secondary/20 to-secondary/10 rounded-xl flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-lg">
+          <div className="w-12 h-12 bg-gradient-to-br from-secondary/20 to-secondary/10 rounded-xl flex items-center justify-center transition-all duration-300 shadow-lg">
             <Icon className="w-6 h-6 text-secondary" />
           </div>
         </div>

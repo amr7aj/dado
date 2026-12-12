@@ -39,7 +39,9 @@ export function DashboardSidebar() {
       <Button
         variant="ghost"
         size="icon"
-        className="fixed top-4 right-4 z-50 lg:hidden bg-card/80 backdrop-blur-sm shadow-lg"
+        className="fixed top-4 right-4 z-50 lg:hidden bg-card/80 shadow-lg"
+        aria-label={isMobileMenuOpen ? "إغلاق القائمة" : "فتح القائمة"}
+        aria-expanded={isMobileMenuOpen}
         onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
       >
         {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -47,14 +49,14 @@ export function DashboardSidebar() {
 
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 bg-background/80 backdrop-blur-sm z-40 lg:hidden"
+          className="fixed inset-0 bg-background/80 z-40 lg:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
         />
       )}
 
       <aside
         className={cn(
-          "fixed lg:static inset-y-0 right-0 z-40 w-64 border-l border-border bg-card/95 backdrop-blur-sm flex flex-col transition-transform duration-300 ease-in-out",
+          "fixed lg:static inset-y-0 right-0 z-40 w-64 border-l border-border bg-card/95 flex flex-col transition-transform duration-300 ease-in-out",
           isMobileMenuOpen ? "translate-x-0" : "translate-x-full lg:translate-x-0",
         )}
       >
@@ -71,7 +73,7 @@ export function DashboardSidebar() {
         </div>
 
         <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
-          {menuItems.map((item, index) => {
+          {menuItems.map((item) => {
             const Icon = item.icon
             const isActive = pathname === item.href
 
@@ -82,10 +84,10 @@ export function DashboardSidebar() {
                 onClick={() => setIsMobileMenuOpen(false)}
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-300",
-                  "hover:bg-accent hover:text-accent-foreground hover:scale-105 hover:shadow-md",
+                  "hover:bg-accent hover:text-accent-foreground hover:shadow-md",
                   isActive && "bg-secondary text-secondary-foreground shadow-lg scale-105",
                 )}
-                style={{ animationDelay: `${index * 50}ms` }}
+                aria-current={isActive ? "page" : undefined}
               >
                 <Icon className="w-5 h-5" />
                 <span className="font-medium">{item.label}</span>
@@ -94,12 +96,6 @@ export function DashboardSidebar() {
           })}
         </nav>
 
-        <div className="p-4 border-t border-border">
-          <div className="p-3 rounded-lg bg-gradient-to-br from-primary/10 to-secondary/10 border border-primary/20 shadow-sm">
-            <p className="text-xs text-primary font-semibold mb-1">نصيحة اليوم</p>
-            <p className="text-xs text-muted-foreground leading-relaxed">تأكد من مراجعة مواعيدك القادمة يومياً</p>
-          </div>
-        </div>
       </aside>
     </>
   )

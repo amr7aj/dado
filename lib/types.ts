@@ -53,8 +53,8 @@ export interface Task {
   caseId?: string
   caseName?: string
   dueDate: string
-  priority: "عالية" | "متوسطة" | "منخفضة"
-  status: "بانتظار" | "منجزة" | "مؤجلة"
+  priority: "high" | "medium" | "low"
+  status: "pending" | "completed" | "in-progress"
   createdAt: string
   userId: string
 }
@@ -62,6 +62,11 @@ export interface Task {
 export interface LawyerProfile {
   id: string
   name: string
+  fullName?: string
+  licenseNumber?: string
+  officeAddress?: string
+  bio?: string
+  website?: string
   officeNumber?: string
   phone?: string
   email?: string

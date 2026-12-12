@@ -1,5 +1,6 @@
 "use client"
 
+import { parseCalendarDate } from "@/lib/calendar-date"
 import type React from "react"
 
 import { useState, useEffect } from "react"
@@ -140,10 +141,10 @@ export default function TasksPage() {
       <div className="flex min-h-screen">
         <DashboardSidebar />
 
-        <div className="flex-1 flex flex-col">
+        <div className="min-w-0 flex-1 flex flex-col">
           <DashboardHeader />
 
-          <main className="flex-1 p-6 space-y-6">
+          <main className="flex-1 p-4 md:p-6 space-y-6">
             <div className="flex items-center justify-between">
               <div>
                 <h1 className="text-3xl font-bold text-primary">المهام اليومية</h1>
@@ -321,7 +322,7 @@ export default function TasksPage() {
                           <h3 className="font-semibold text-lg">{task.title}</h3>
                           {task.description && <p className="text-sm text-muted-foreground mt-1">{task.description}</p>}
                           <div className="flex flex-wrap gap-3 mt-2 text-sm text-muted-foreground">
-                            <span>📅 {new Date(task.dueDate).toLocaleDateString("ar-EG")}</span>
+                            <span>📅 {parseCalendarDate(task.dueDate).toLocaleDateString("ar-EG")}</span>
                             {task.caseName && <span>📁 {task.caseName}</span>}
                             <span
                               className={`px-2 py-0.5 rounded ${
@@ -341,7 +342,7 @@ export default function TasksPage() {
                         <Button variant="ghost" size="icon" onClick={() => handleEdit(task)}>
                           <Edit className="h-4 w-4" />
                         </Button>
-                        <Button variant="ghost" size="icon" onClick={() => deleteTask(task.id)}>
+                        <Button variant="ghost" size="icon" aria-label="حذف المهمة" onClick={() => { if (window.confirm("حذف المهمة؟ لا يمكن التراجع.")) deleteTask(task.id) }}>
                           <Trash2 className="h-4 w-4 text-red-500" />
                         </Button>
                       </div>

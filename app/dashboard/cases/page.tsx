@@ -1,5 +1,6 @@
 "use client"
 
+import { parseCalendarDate } from "@/lib/calendar-date"
 import type React from "react"
 
 import { useState } from "react"
@@ -108,7 +109,7 @@ export default function CasesPage() {
     <div className="min-h-screen flex">
       <DashboardBackground />
       <DashboardSidebar />
-      <div className="flex-1 flex flex-col">
+      <div className="min-w-0 flex-1 flex flex-col">
         <DashboardHeader />
         <main className="flex-1 p-4 md:p-8 overflow-auto">
           <div className="max-w-7xl mx-auto space-y-6">
@@ -338,7 +339,7 @@ export default function CasesPage() {
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-muted-foreground" />
                           <span>
-                            {new Date(caseItem.nextSessionDate).toLocaleDateString("ar-EG")}
+                            {parseCalendarDate(caseItem.nextSessionDate).toLocaleDateString("ar-EG")}
                             {caseItem.nextSessionTime && ` - ${caseItem.nextSessionTime}`}
                           </span>
                         </div>
