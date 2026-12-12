@@ -4,74 +4,74 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: oklch(0.99 0.002 240);
-  --foreground: oklch(0.12 0.02 240);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.12 0.02 240);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.12 0.02 240);
-  --primary: oklch(0.25 0.1 250);
-  --primary-foreground: oklch(0.99 0.002 240);
-  --secondary: oklch(0.6 0.18 45);
-  --secondary-foreground: oklch(0.99 0.002 240);
-  --muted: oklch(0.95 0.01 240);
-  --muted-foreground: oklch(0.48 0.02 240);
-  --accent: oklch(0.6 0.18 45);
-  --accent-foreground: oklch(0.99 0.002 240);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.99 0.002 240);
-  --border: oklch(0.9 0.01 240);
-  --input: oklch(0.9 0.01 240);
-  --ring: oklch(0.6 0.18 45);
+  --background: #f5f4ef;
+  --foreground: #172624;
+  --card: #fffefa;
+  --card-foreground: #172624;
+  --popover: #fffefa;
+  --popover-foreground: #172624;
+  --primary: #1a4842;
+  --primary-foreground: #ffffff;
+  --secondary: #835d28;
+  --secondary-foreground: #ffffff;
+  --muted: #edf0ea;
+  --muted-foreground: #4d605b;
+  --accent: #e6eee6;
+  --accent-foreground: #21453d;
+  --destructive: #a02526;
+  --destructive-foreground: #ffffff;
+  --border: #d9dfd4;
+  --input: #bfcbbf;
+  --ring: #3b7668;
   --chart-1: oklch(0.25 0.1 250);
   --chart-2: oklch(0.6 0.18 45);
   --chart-3: oklch(0.35 0.08 240);
   --chart-4: oklch(0.7 0.15 50);
   --chart-5: oklch(0.45 0.12 245);
   --radius: 0.75rem;
-  --sidebar: oklch(0.99 0.002 240);
-  --sidebar-foreground: oklch(0.12 0.02 240);
-  --sidebar-primary: oklch(0.25 0.1 250);
-  --sidebar-primary-foreground: oklch(0.99 0.002 240);
-  --sidebar-accent: oklch(0.95 0.01 240);
-  --sidebar-accent-foreground: oklch(0.12 0.02 240);
-  --sidebar-border: oklch(0.9 0.01 240);
-  --sidebar-ring: oklch(0.6 0.18 45);
+  --sidebar: #162f32;
+  --sidebar-foreground: #f4f4ed;
+  --sidebar-primary: #ecd4a7;
+  --sidebar-primary-foreground: #162f32;
+  --sidebar-accent: #2b4747;
+  --sidebar-accent-foreground: #ffeac1;
+  --sidebar-border: #375357;
+  --sidebar-ring: #ecd4a7;
 }
 
 .dark {
-  --background: oklch(0.1 0.02 240);
-  --foreground: oklch(0.97 0.005 240);
-  --card: oklch(0.13 0.02 240);
-  --card-foreground: oklch(0.97 0.005 240);
-  --popover: oklch(0.13 0.02 240);
-  --popover-foreground: oklch(0.97 0.005 240);
-  --primary: oklch(0.6 0.18 45);
-  --primary-foreground: oklch(0.1 0.02 240);
-  --secondary: oklch(0.25 0.1 250);
-  --secondary-foreground: oklch(0.97 0.005 240);
-  --muted: oklch(0.18 0.02 240);
-  --muted-foreground: oklch(0.68 0.02 240);
-  --accent: oklch(0.6 0.18 45);
-  --accent-foreground: oklch(0.1 0.02 240);
-  --destructive: oklch(0.5 0.2 27);
-  --destructive-foreground: oklch(0.97 0.005 240);
-  --border: oklch(0.22 0.01 240);
-  --input: oklch(0.22 0.01 240);
-  --ring: oklch(0.6 0.18 45);
+  --background: #131f1d;
+  --foreground: #ecf0e9;
+  --card: #1c2a27;
+  --card-foreground: #ecf0e9;
+  --popover: #202f2b;
+  --popover-foreground: #ecf0e9;
+  --primary: #a6d0bc;
+  --primary-foreground: #152c24;
+  --secondary: #e4c185;
+  --secondary-foreground: #322312;
+  --muted: #283a34;
+  --muted-foreground: #b9cbc1;
+  --accent: #2b453c;
+  --accent-foreground: #d6ecdf;
+  --destructive: #fb9a95;
+  --destructive-foreground: #411819;
+  --border: #41544b;
+  --input: #577065;
+  --ring: #93cbb3;
   --chart-1: oklch(0.25 0.1 250);
   --chart-2: oklch(0.6 0.18 45);
   --chart-3: oklch(0.35 0.08 240);
   --chart-4: oklch(0.7 0.15 50);
   --chart-5: oklch(0.45 0.12 245);
-  --sidebar: oklch(0.18 0.02 240);
-  --sidebar-foreground: oklch(0.97 0.005 240);
-  --sidebar-primary: oklch(0.6 0.18 45);
-  --sidebar-primary-foreground: oklch(0.1 0.02 240);
-  --sidebar-accent: oklch(0.18 0.02 240);
-  --sidebar-accent-foreground: oklch(0.68 0.02 240);
-  --sidebar-border: oklch(0.22 0.01 240);
-  --sidebar-ring: oklch(0.6 0.18 45);
+  --sidebar: #162f32;
+  --sidebar-foreground: #f4f4ed;
+  --sidebar-primary: #ecd4a7;
+  --sidebar-primary-foreground: #162f32;
+  --sidebar-accent: #2b4747;
+  --sidebar-accent-foreground: #ffeac1;
+  --sidebar-border: #375357;
+  --sidebar-ring: #ecd4a7;
 }
 
 @theme inline {
@@ -120,6 +120,17 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .mahdar-nav { background: #162f32; color: #f4f4ed; }
+  .mahdar-cover {
+    color: #fffaf0;
+    background:
+      radial-gradient(ellipse at 2% 106%, #37615a 0, transparent 54%),
+      #162f32;
+    border-color: #375357;
   }
 }
 

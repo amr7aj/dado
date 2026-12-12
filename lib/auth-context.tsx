@@ -4,6 +4,7 @@ import { createContext, useContext, useState, useEffect, type ReactNode } from "
 import type { User as SupabaseUser } from "@supabase/supabase-js"
 import { useRouter } from "next/navigation"
 import { getSupabase } from "./supabase"
+import { disablePush } from "./push-browser"
 
 type User = { id: string; name: string; email: string; registeredAt: string }
 type SignupResult = "signed-in" | "confirm-email" | "email-invalid" | "email-not-authorized" | "rate-limited" | "password-invalid" | "failed"
@@ -91,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = async () => {
     try {
+      if (user) await disablePush(user.id).catch(() => undefined)
       const error = (await getSupabase()?.auth.signOut({ scope: "local" }))?.error
       if (error) {
         window.alert("تعذّر تسجيل الخروج. تحقّق من الاتصال وحاول مجدداً.")

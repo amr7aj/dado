@@ -10,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { useAuth } from "@/lib/auth-context"
+import { PushSettings } from "@/components/push-settings"
 import { useTheme } from "@/lib/theme-context"
 
 export default function SettingsPage() {
@@ -53,12 +54,7 @@ export default function SettingsPage() {
                 <Switch id="dark-mode" checked={theme === "dark"} onCheckedChange={toggleTheme} />
               </CardContent>
             </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>تنبيهات المواعيد</CardTitle>
-                <CardDescription>تظهر التنبيهات داخل أجندة المحامي فقط. لا تُرسل رسائل أو إشعارات خارج الموقع.</CardDescription>
-              </CardHeader>
-            </Card>
+            <PushSettings userId={user.id} />
           </div>
         </main>
       </div>

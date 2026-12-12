@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { MahdarMark } from "@/components/mahdar-mark"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { NotificationBadge } from "@/components/notification-badge"
 
@@ -28,11 +29,13 @@ export function DashboardHeader() {
   }
 
   return (
-    <header className="border-b border-border bg-card/80 backdrop-blur-sm sticky top-0 z-10 shadow-sm">
-      <div className="gap-2 ps-16 pe-3 py-3 lg:px-6 flex items-center justify-between">
-        <div className="animate-fade-in-scale">
-          <h1 className="break-words text-base sm:text-xl font-bold text-primary">مرحباً، {user?.name}</h1>
-          <p className="text-sm text-muted-foreground">
+    <header className="sticky top-0 z-20 border-b bg-card">
+      <div className="mx-auto flex min-h-16 max-w-[87rem] items-center justify-between gap-2 ps-16 pe-3 py-2 lg:px-7 xl:px-9">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <MahdarMark className="size-8 shrink-0 lg:hidden" />
+          <div className="min-w-0">
+          <p className="truncate text-sm font-bold text-primary sm:text-base">مَحضر <span className="hidden text-muted-foreground sm:inline">/ مساحة المكتب</span></p>
+          <p className="truncate text-xs text-muted-foreground">
             {new Date().toLocaleDateString("ar-EG", {
               weekday: "long",
               year: "numeric",
@@ -40,22 +43,23 @@ export function DashboardHeader() {
               day: "numeric",
             })}
           </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2 animate-fade-in-scale">
+        <div className="flex items-center shrink-0 gap-1 sm:gap-2">
           <NotificationBadge />
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button aria-label="قائمة الحساب" variant="ghost" className="gap-2 h-auto py-2 hover:bg-secondary/10 transition-all">
-                <Avatar className="w-9 h-9 ring-2 ring-secondary/20 hover:ring-secondary/40 transition-all">
-                  <AvatarFallback className="bg-gradient-to-br from-secondary to-secondary/80 text-secondary-foreground font-semibold">
+              <Button aria-label="قائمة الحساب" variant="ghost" className="gap-2 min-h-11 p-1.5 sm:px-2">
+                <Avatar className="w-9 h-9 ring-1 ring-border">
+                  <AvatarFallback className="bg-accent text-accent-foreground font-semibold">
                     {user ? getInitials(user.name) : "U"}
                   </AvatarFallback>
                 </Avatar>
-                <div className="hidden text-right sm:block">
-                  <p className="text-sm font-medium">{user?.name}</p>
-                  <p className="text-xs text-muted-foreground">{user?.email}</p>
+                <div className="hidden max-w-48 text-right md:block">
+                  <p className="truncate text-sm font-medium">{user?.name}</p>
+                  <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
                 </div>
               </Button>
             </DropdownMenuTrigger>

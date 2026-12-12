@@ -4,12 +4,13 @@ import type React from "react"
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
+import { MahdarMark } from "@/components/mahdar-mark"
 import { AuthBackground } from "@/components/auth-background"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Scale, Mail, Lock, User, AlertCircle, Eye, EyeOff } from "lucide-react"
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card"
+import { Mail, Lock, User, AlertCircle, Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 
@@ -83,17 +84,14 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div className="min-h-screen flex items-center justify-center p-4 pb-24">
       <AuthBackground />
 
       <Card className="w-full max-w-md shadow-sm border-primary/20 bg-card/95 duration-700 transition-shadow">
         <CardHeader className="space-y-3 text-center">
-          <div className="mx-auto w-16 h-16 bg-secondary rounded-full flex items-center justify-center mb-2 duration-500 shadow-lg">
-            <Scale className="w-8 h-8 text-secondary-foreground" />
-          </div>
-          <CardTitle className="text-3xl font-bold text-primary duration-700">
-            إنشاء حساب جديد
-          </CardTitle>
+          <MahdarMark className="mx-auto mb-2 size-12" />
+          <h1 className="text-3xl font-bold text-primary">إنشاء حساب جديد</h1>
+          <p className="text-sm font-bold text-primary">مَحضر | المكتب القانوني</p>
           <CardDescription className="text-base duration-700 delay-100">
             استخدم بريداً تملك الوصول إليه لتأكيد حسابك.
           </CardDescription>
