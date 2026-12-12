@@ -17,7 +17,6 @@ export function OfficePageHero({
   return (
     <section className={styles.hero} data-tone={tone} aria-label={eyebrow}>
       <div className={styles.art} aria-hidden="true">
-        <span /><span /><span /><span />
         <Icon size={34} strokeWidth={1.35} />
       </div>
       <div className={styles.copy}>

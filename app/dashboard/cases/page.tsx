@@ -3,8 +3,10 @@
 import { parseCalendarDate } from "@/lib/calendar-date"
 import type React from "react"
 
-import { useState } from "react"
-import { Plus, Briefcase, DollarSign, Calendar, Paperclip, Pencil, Trash2, Users } from "lucide-react"
+import { useEffect, useState } from "react"
+import { useSearchParams } from "next/navigation"
+import { useRecordFocus } from "@/lib/use-record-focus"
+import { Plus, Briefcase, Calendar, FolderOpen, Paperclip, Pencil, Trash2, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -19,14 +21,21 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useAppointments } from "@/lib/appointments-context"
-import { CaseAttachments } from "@/components/case-attachments"
+import { CaseWorkspace, type CaseTab } from "@/components/case-workspace"
 import type { Case } from "@/lib/types"
 
 export default function CasesPage() {
-  const { cases, addCase, updateCase, deleteCase } = useData()
-  const { clients } = useAppointments()
+  const { cases, tasks, profile, addCase, updateCase, deleteCase } = useData()
+  const { clients, appointments } = useAppointments()
+  const focusId = useSearchParams().get("focus")
+  useRecordFocus(focusId, cases.some((row) => row.id === focusId))
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-  const [attachmentCase, setAttachmentCase] = useState<Case | null>(null)
+  const [workspace, setWorkspace] = useState<{ id: string; tab: CaseTab } | null>(null)
+  const openId = useSearchParams().get("open")
+  const knownOpen = !!openId && cases.some(row => row.id === openId)
+  useEffect(() => {
+    if (knownOpen && openId) setWorkspace({ id: openId, tab: "overview" })
+  }, [openId, knownOpen])
   const [deleteError, setDeleteError] = useState("")
   const [editingCase, setEditingCase] = useState<Case | null>(null)
   const [formData, setFormData] = useState({
@@ -113,8 +122,8 @@ export default function CasesPage() {
   }
 
   const activeCases = cases.filter((c) => c.status === "نشطة").length
-  const totalFees = cases.reduce((sum, c) => sum + c.fees, 0)
-  const totalPaid = cases.reduce((sum, c) => sum + c.paidAmount, 0)
+  const workspaceCase = cases.find((record) => record.id === workspace?.id)
+  const scheduledCases = cases.filter((record) => record.nextSessionDate).length
 
   return (
     <div className="min-h-screen flex">
@@ -127,7 +136,7 @@ export default function CasesPage() {
             <OfficePageHero title="القضايا" eyebrow="سجل القضايا" description="تابع حالة القضية ومرفقاتها وأتعابها من ملف واحد." icon={Briefcase} tone="iris">
               <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
                 <DialogTrigger asChild>
-                  <Button className="gap-2" onClick={resetForm}>
+                  <Button className="gap-2" onClick={() => { setEditingCase(null); setSaveError(""); resetForm() }}>
                     <Plus className="w-4 h-4" />
                     إضافة قضية
                   </Button>
@@ -247,25 +256,6 @@ export default function CasesPage() {
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div className="space-y-2">
-                        <Label>الأتعاب المتفق عليها</Label>
-                        <Input
-                          type="number"
-                          value={formData.fees}
-                          onChange={(e) => setFormData({ ...formData, fees: Number(e.target.value) })}
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>المبلغ المدفوع</Label>
-                        <Input
-                          type="number"
-                          value={formData.paidAmount}
-                          onChange={(e) => setFormData({ ...formData, paidAmount: Number(e.target.value) })}
-                        />
-                      </div>
-                    </div>
-
                     <div className="space-y-2">
                       <Label>ملاحظات</Label>
                       <Textarea
@@ -300,20 +290,20 @@ export default function CasesPage() {
               <Card className="p-6 bg-sky-500/7 border-sky-600/25">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">إجمالي الأتعاب</p>
-                    <p className="text-xl font-bold sm:text-3xl text-blue-600">{totalFees.toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground mb-1">إجمالي القضايا</p>
+                    <p className="text-xl font-bold sm:text-3xl text-blue-600">{cases.length}</p>
                   </div>
-                  <DollarSign className="hidden size-10 sm:block text-blue-500/50" />
+                  <FolderOpen className="hidden size-10 sm:block text-primary/65" />
                 </div>
               </Card>
 
               <Card className="p-6 bg-violet-500/7 border-violet-600/25">
                 <div className="flex items-center justify-between">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-1">المبالغ المحصلة</p>
-                    <p className="text-xl font-bold sm:text-3xl text-purple-600">{totalPaid.toLocaleString()}</p>
+                    <p className="text-sm text-muted-foreground mb-1">قضايا لها جلسة محددة</p>
+                    <p className="text-xl font-bold sm:text-3xl text-purple-600">{scheduledCases}</p>
                   </div>
-                  <DollarSign className="hidden size-10 sm:block text-purple-500/50" />
+                  <Calendar className="hidden size-10 sm:block text-primary/65" />
                 </div>
               </Card>
             </div>
@@ -322,7 +312,9 @@ export default function CasesPage() {
               {cases.map((caseItem) => (
                 <Card
                   key={caseItem.id}
-                  className="h-full border-t-2 border-t-primary/30 p-4 sm:p-5"
+                  id={`record-${caseItem.id}`}
+                  tabIndex={-1}
+                  className="focus-visible:ring-2 focus-visible:ring-ring h-full border-t-2 border-t-primary/30 p-4 sm:p-5"
                 >
                   <div className="space-y-4">
                     <div className="flex items-start justify-between">
@@ -353,30 +345,17 @@ export default function CasesPage() {
                       )}
                     </div>
 
-                    <div className="pt-4 border-t border-border">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">الأتعاب:</span>
-                        <span className="font-semibold">{caseItem.fees.toLocaleString()}</span>
-                      </div>
-                      <div className="flex justify-between text-sm mt-1">
-                        <span className="text-muted-foreground">المدفوع:</span>
-                        <span className="font-semibold text-green-600">{caseItem.paidAmount.toLocaleString()}</span>
-                      </div>
-                      <div className="flex justify-between text-sm mt-1">
-                        <span className="text-muted-foreground">المتبقي:</span>
-                        <span className="font-semibold text-orange-600">
-                          {(caseItem.fees - caseItem.paidAmount).toLocaleString()}
-                        </span>
-                      </div>
-                    </div>
-
+                    <Button type="button" className="min-h-11 w-full"
+                      onClick={() => setWorkspace({ id: caseItem.id, tab: "overview" })}>
+                      <FolderOpen aria-hidden className="size-4" /> فتح ملف القضية
+                    </Button>
                     <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
                     <Button type="button" variant="outline" className="min-h-10 flex-1"
                       onClick={() => handleEdit(caseItem)}>
                       <Pencil aria-hidden className="size-4" /> تعديل
                     </Button>
                     <Button type="button" variant="outline" className="min-h-10 flex-1"
-                      onClick={() => setAttachmentCase(caseItem)}>
+                      onClick={() => setWorkspace({ id: caseItem.id, tab: "files" })}>
                       <Paperclip aria-hidden className="size-4" /> المرفقات
                     </Button>
                     <Button
@@ -388,7 +367,7 @@ export default function CasesPage() {
                         e.stopPropagation()
                         if (confirm("هل أنت متأكد من حذف هذه القضية؟")) {
                           setDeleteError("")
-                          if (!(await deleteCase(caseItem.id))) setDeleteError("تعذّر حذف القضية. تأكد من الاتصال وأزل أي مرفقات أو مهام مرتبطة قبل الحذف.")
+                          if (!(await deleteCase(caseItem.id))) setDeleteError("تعذّر حذف القضية. تأكد من الاتصال وراجع المرفقات أو المهام أو الدفعات المرتبطة؛ الملفات ذات الدفعات المسجّلة لا تُحذف.")
                         }
                       }}
                     >
@@ -401,15 +380,16 @@ export default function CasesPage() {
             </div>
 
             {deleteError && <p role="alert" className="rounded border border-destructive/30 p-3 text-sm text-destructive">{deleteError}</p>}
-            {attachmentCase && <CaseAttachments key={attachmentCase.id} caseId={attachmentCase.id}
-              title={attachmentCase.name} onClose={() => setAttachmentCase(null)} />}
+            {workspace && workspaceCase && <CaseWorkspace key={workspaceCase.id} record={workspaceCase}
+              cases={cases} appointments={appointments} tasks={tasks} profile={profile}
+              initialTab={workspace.tab} onAddDecision={entry => updateCase(workspaceCase.id, { decisions: [...(workspaceCase.decisions ?? []), entry] })} onClose={() => setWorkspace(null)} />}
 
             {cases.length === 0 && (
               <Card className="p-12 text-center">
                 <Briefcase className="w-16 h-16 mx-auto text-muted-foreground mb-4" />
                 <h3 className="text-xl font-semibold mb-2">لا توجد قضايا بعد</h3>
                 <p className="text-muted-foreground mb-4">ابدأ بإضافة قضية جديدة لتتبع القضايا القانونية</p>
-                <Button onClick={() => setIsAddDialogOpen(true)}>
+                <Button onClick={() => { setEditingCase(null); setSaveError(""); resetForm(); setIsAddDialogOpen(true) }}>
                   <Plus className="w-4 h-4 ml-2" />
                   إضافة قضية
                 </Button>

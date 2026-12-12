@@ -1,11 +1,12 @@
 "use client"
 
+import { WorkspaceSkeleton } from "@/components/workspace-skeleton"
 import type { ReactNode } from "react"
 import type { CloudState } from "./cloud-rows"
 
 export function WorkspaceStatus({ sources, children }: { sources: CloudState[]; children: ReactNode }) {
   if (sources.some((source) => source.loading)) {
-    return <p role="status" className="p-6 text-muted-foreground">جارٍ تحميل السجلات…</p>
+    return <WorkspaceSkeleton />
   }
   if (sources.some((source) => source.loadError)) {
     return <div className="mx-auto max-w-lg p-6">

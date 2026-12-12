@@ -5,11 +5,13 @@ import { agendaWeek, groupAgenda } from "@/lib/agenda-view"
 import type { Appointment } from "@/lib/types"
 import { useState, useEffect, useMemo } from "react"
 import { useAuth } from "@/lib/auth-context"
-import { useRouter } from "next/navigation"
+import { useRecordFocus } from "@/lib/use-record-focus"
+import { useRouter, useSearchParams } from "next/navigation"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { DashboardHeader } from "@/components/dashboard-header"
 import { OfficePageHero } from "@/components/office-page-hero"
+import { EmptyAgendaArt } from "@/components/empty-agenda-art"
 import { CalendarView } from "@/components/calendar-view"
 import { AppointmentForm } from "@/components/appointment-form"
 import { AppointmentList } from "@/components/appointment-list"
@@ -31,6 +33,8 @@ export default function AgendaPage() {
   const { user, isLoading } = useAuth()
   const router = useRouter()
   const { appointments, cloudSources } = useAppointments()
+  const focusId = useSearchParams().get("focus")
+  const focusDate = focusId ? appointments.find((row) => row.id === focusId)?.date : undefined
   const [selectedDate, setSelectedDate] = useState(dateKey)
   const [view, setView] = useState<"day" | "week">("day")
   const [query, setQuery] = useState("")
@@ -46,6 +50,14 @@ export default function AgendaPage() {
   useEffect(() => {
     if (!isLoading && !user) router.replace("/")
   }, [user, isLoading, router])
+
+  useEffect(() => {
+    if (!focusDate) return
+    setSelectedDate(focusDate)
+    setQuery("")
+    setStatus("all")
+  }, [focusId, focusDate])
+  useRecordFocus(focusId, !!focusDate && dates.includes(focusDate) && !hasFilters && !loadingRows)
 
   if (isLoading || !user) return <p role="status" className="p-6">جارٍ التحميل…</p>
 
@@ -75,7 +87,7 @@ export default function AgendaPage() {
                     onClick={() => setSelectedDate(date)}>
                     <span className="text-[0.61rem] leading-tight">{railDay.format(parsed)}</span>
                     <span className="text-base font-bold leading-none">{railNumber.format(parsed)}</span>
-                    {count > 0 && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-current" aria-hidden="true" />}
+                    <span className="text-[.62rem] tabular-nums opacity-85" aria-label={`عدد المواعيد: ${count}`}>{new Intl.NumberFormat("ar-SY").format(count)}</span>
                   </button>
                 })}
               </div>
@@ -118,10 +130,10 @@ export default function AgendaPage() {
               </div>
 
               {loadingRows ? <p role="status" className="rounded-xl border bg-card p-5 text-muted-foreground">جارٍ استرجاع المواعيد…</p>
-                : visibleCount === 0 ? <div className="rounded-xl border border-dashed bg-card p-6 text-center">
-                  <CalendarDays aria-hidden="true" className="mx-auto mb-2 text-muted-foreground" />
+                : visibleCount === 0 ? <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-card p-6 text-center">
+                  <EmptyAgendaArt />
                   <p className="font-medium">{hasFilters ? "ما في مواعيد بتطابق البحث" : "ما في مواعيد مجدولة بهالفترة"}</p>
-                  <Button variant="link" onClick={() => hasFilters ? (setQuery(""), setStatus("all")) : setFormDate(selectedDate)}>{hasFilters ? "مسح التصفية" : "إضافة موعد"}</Button>
+                  <Button variant={hasFilters ? "outline" : "default"} onClick={() => hasFilters ? (setQuery(""), setStatus("all")) : setFormDate(selectedDate)}>{hasFilters ? "مسح التصفية" : "إضافة موعد"}</Button>
                 </div> : dates.filter((date) => groups.has(date)).map((date) => (
                   <section key={date} aria-label={fullDate.format(parseCalendarDate(date))} className="space-y-2">
                     {view === "week" && <h3 className="font-medium text-primary">{fullDate.format(parseCalendarDate(date))}</h3>}

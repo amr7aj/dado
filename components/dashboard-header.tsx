@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { MahdarMark } from "@/components/mahdar-mark"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { WorkspaceSearch } from "@/components/workspace-search"
 import { NotificationBadge } from "@/components/notification-badge"
 
 export function DashboardHeader() {
@@ -30,12 +31,12 @@ export function DashboardHeader() {
 
   return (
     <header className="sticky top-0 z-20 border-b bg-card/97 shadow-[0_1px_0_#103e3010]">
-      <div className="mx-auto flex min-h-16 max-w-[87rem] items-center justify-between gap-2 ps-16 pe-3 py-2.5 lg:px-7 xl:px-9">
+      <div className="mx-auto flex min-h-16 max-w-[87rem] items-center justify-between gap-2 ps-4 pe-3 py-2.5 lg:px-7 xl:px-9">
         <div className="flex min-w-0 items-center gap-2.5">
-          <MahdarMark className="size-8 shrink-0 lg:hidden" />
+          <MahdarMark className="size-9 shrink-0" />
           <div className="min-w-0">
-          <p className="truncate text-base font-bold text-primary sm:text-lg">مَحضر <span className="hidden text-muted-foreground sm:inline">· مساحة المكتب</span></p>
-          <p className="truncate text-xs text-muted-foreground">
+          <p className="truncate text-sm font-bold text-primary sm:text-lg">مَحضر <span className="hidden text-muted-foreground sm:inline">· مساحة المكتب</span></p>
+          <p className="mahdar-date truncate text-sm text-muted-foreground">
             {new Date().toLocaleDateString("ar-SY", {
               weekday: "long",
               year: "numeric",
@@ -47,6 +48,7 @@ export function DashboardHeader() {
         </div>
 
         <div className="flex items-center shrink-0 gap-1 sm:gap-2">
+          <WorkspaceSearch />
           <NotificationBadge />
 
           <DropdownMenu>
@@ -61,21 +63,21 @@ export function DashboardHeader() {
                   <p className="truncate text-sm font-medium">{user?.name}</p>
                   <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
                 </div>
-                <ChevronDown size={15} className="hidden text-muted-foreground sm:block" aria-hidden />
+                <ChevronDown size={15} strokeWidth={1.5} className="hidden text-muted-foreground sm:block" aria-hidden />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
               <DropdownMenuLabel>حسابي</DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link href="/dashboard/profile"><User className="ml-2 h-4 w-4" />الملف الشخصي</Link>
+                <Link href="/dashboard/profile"><User strokeWidth={1.5} className="ml-2 h-4 w-4" />الملف الشخصي</Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={logout}
                 className="text-destructive focus:text-destructive hover:bg-destructive/10 transition-colors"
               >
-                <LogOut className="ml-2 h-4 w-4" />
+                <LogOut strokeWidth={1.5} className="ml-2 h-4 w-4" />
                 <span>تسجيل الخروج</span>
               </DropdownMenuItem>
             </DropdownMenuContent>

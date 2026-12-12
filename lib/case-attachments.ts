@@ -5,6 +5,11 @@ const TABLE = "mahdar_case_attachments"
 const LIMIT = 10 * 1024 * 1024
 export const CASE_FILE_ACCEPT = ".pdf,.jpg,.jpeg,.png"
 
+export const ATTACHMENT_CATEGORIES = {
+  pleading: "مذكرات ولوائح", evidence: "أدلة ومستندات", decision: "أحكام وقرارات",
+  correspondence: "مراسلات", other: "أخرى",
+} as const
+export type AttachmentCategory = keyof typeof ATTACHMENT_CATEGORIES
 export type CaseAttachment = {
   id: string
   case_id: string
@@ -13,9 +18,10 @@ export type CaseAttachment = {
   mime_type: string
   size_bytes: number
   created_at: string
+  category: AttachmentCategory
 }
 
-const columns = "id,case_id,object_path,original_name,mime_type,size_bytes,created_at"
+const columns = "id,case_id,object_path,original_name,mime_type,size_bytes,created_at,category"
 function client() {
   const instance = getSupabase()
   if (!instance) throw new Error("الاتصال بتخزين الملفات غير جاهز.")
@@ -23,13 +29,18 @@ function client() {
 }
 
 export async function listCaseFiles(caseId: string) {
-  const { data, error } = await client().from(TABLE).select(columns).eq("case_id", caseId)
-    .order("created_at", { ascending: false }).limit(200)
-  if (error) {
-    if (error.code === "42P01" || error.code === "PGRST205") throw new Error("لم يُفعّل تخزين المرفقات على هذه النسخة بعد.")
-    throw new Error("تعذّر تحميل المرفقات. تحقق من اتصالك وأعد المحاولة.")
+  const db = client()
+  const rows: CaseAttachment[] = []
+  for (let offset = 0;; offset += 200) {
+    const { data, error } = await db.from(TABLE).select(columns).eq("case_id", caseId)
+      .order("created_at", { ascending: false }).order("id").range(offset, offset + 199)
+    if (error) {
+      if (error.code === "42P01" || error.code === "PGRST205") throw new Error("لم يُفعّل تخزين المرفقات على هذه النسخة بعد.")
+      throw new Error("تعذّر تحميل المرفقات. تحقق من اتصالك وأعد المحاولة.")
+    }
+    rows.push(...data as CaseAttachment[])
+    if (data.length < 200) return rows
   }
-  return (data ?? []) as CaseAttachment[]
 }
 
 function safeName(original: string) {
@@ -53,12 +64,12 @@ async function validatedFile(file: File) {
   return { name, mime }
 }
 
-export async function uploadCaseFile(caseId: string, file: File) {
+export async function uploadCaseFile(caseId: string, file: File, category: AttachmentCategory = "other") {
   const { name, mime } = await validatedFile(file)
   const db = client()
   const id = crypto.randomUUID()
   const { data, error } = await db.from(TABLE).insert({
-    id, case_id: caseId, original_name: name, mime_type: mime, size_bytes: file.size,
+    id, case_id: caseId, original_name: name, mime_type: mime, size_bytes: file.size, category,
   }).select(columns).single()
   if (error || !data) throw new Error("لم يُفتح مكان للملف. تأكد من اتصالك ومن أن القضية ما زالت موجودة.")
   const attachment = data as CaseAttachment
@@ -94,4 +105,20 @@ export async function removeCaseFile(file: CaseAttachment) {
   if (storageError) throw new Error("تعذّر حذف نسخة الملف. أعد المحاولة.")
   const { error } = await db.from(TABLE).delete().eq("id", file.id)
   if (error) throw new Error("حُذفت نسخة الملف، لكن تعذّر تنظيف سجلّ المرفق. أعد المحاولة.")
+}
+
+export async function categorizeCaseFile(file: CaseAttachment, category: AttachmentCategory) {
+  const { data, error } = await client().from(TABLE).update({ category }).eq("id", file.id)
+    .eq("case_id", file.case_id).select(columns).single()
+  if (error || !data) throw new Error("لم يُحفظ التصنيف. تحقق من الاتصال وحاول مجدداً.")
+  return data as CaseAttachment
+}
+
+export async function previewCaseImage(file: CaseAttachment) {
+  if (file.mime_type !== "image/jpeg" && file.mime_type !== "image/png") return null
+  const { data, error } = await client().storage.from(BUCKET).download(file.object_path)
+  if (error || !data || data.size > LIMIT) throw new Error("تعذّرت معاينة الصورة.")
+  const suffix = file.mime_type === "image/png" ? "png" : "jpg"
+  await validatedFile(new File([data], "preview." + suffix, { type: file.mime_type }))
+  return URL.createObjectURL(new Blob([data], { type: file.mime_type }))
 }

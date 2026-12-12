@@ -1,10 +1,14 @@
 "use client"
 
+import Link from "next/link"
+import { useMemo } from "react"
+import { getWhatsAppDraft } from "@/lib/whatsapp-draft"
 import { parseCalendarDate } from "@/lib/calendar-date"
 import type { Appointment } from "@/lib/types"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Calendar, Clock, MapPin, FileText, Trash2, CheckCircle, AlertCircle } from "lucide-react"
+import { Calendar, Clock, MapPin, FileText, Trash2, CheckCircle, AlertCircle, MessageCircle } from "lucide-react"
+import { useData } from "@/lib/data-context"
 import { useAppointments } from "@/lib/appointments-context"
 import { Badge } from "@/components/ui/badge"
 
@@ -14,7 +18,9 @@ interface AppointmentListProps {
 }
 
 export function AppointmentList({ appointments, selectedDate }: AppointmentListProps) {
-  const { deleteAppointment, updateAppointment } = useAppointments()
+  const { deleteAppointment, updateAppointment, clients } = useAppointments()
+  const { cases } = useData()
+  const phonesByClient = useMemo(() => new Map(clients.map((client) => [client.id, client.phone])), [clients])
 
   const getTypeLabel = (type: string) => {
     const labels = {
@@ -56,10 +62,16 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
 
   return (
     <div className="space-y-4">
-      {appointments.map((appointment) => (
+      {appointments.map((appointment) => {
+        const related = cases.filter(record => record.clientId === appointment.clientId && (appointment.caseId ? record.id === appointment.caseId : !!appointment.caseNumber?.trim() && record.caseNumber?.trim() === appointment.caseNumber.trim()))
+        const linkedCase = related.length === 1 ? related[0] : undefined
+        const whatsapp = appointment.status === "scheduled" ? getWhatsAppDraft(phonesByClient.get(appointment.clientId)) : undefined
+        return (
         <Card
           key={appointment.id}
-          className="border-primary/20 bg-card/90 backdrop-blur-sm hover:shadow-lg transition-shadow"
+          id={`record-${appointment.id}`}
+          tabIndex={-1}
+          className="focus-visible:ring-2 focus-visible:ring-ring border-primary/20 bg-card/90 backdrop-blur-sm hover:shadow-lg transition-shadow"
         >
           <CardContent className="p-6">
             <div className="flex flex-col items-stretch justify-between gap-4 sm:flex-row sm:items-start">
@@ -100,6 +112,7 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <FileText className="w-4 h-4" />
                       <span>قضية رقم: {appointment.caseNumber}</span>
+                      {linkedCase && <Link className="text-primary underline" href={`/dashboard/cases?open=${encodeURIComponent(linkedCase.id)}`}>فتح ملف القضية</Link>}
                     </div>
                   )}
                 </div>
@@ -125,6 +138,11 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
               </div>
 
               <div className="flex flex-wrap gap-2 sm:flex-col">
+                {whatsapp && <Button asChild size="sm" variant="outline" className="gap-2">
+                  <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="فتح مسودة تذكير على واتساب، لا تُرسل تلقائياً">
+                    <MessageCircle className="size-4" aria-hidden="true" /> مسودة واتساب
+                  </a>
+                </Button>}
                 {appointment.status === "scheduled" && (
                   <Button size="sm" variant="outline" onClick={() => handleComplete(appointment.id)} className="gap-2">
                     <CheckCircle className="w-4 h-4" />
@@ -145,7 +163,8 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
             </div>
           </CardContent>
         </Card>
-      ))}
+        )
+      })}
     </div>
   )
 }

@@ -7,7 +7,10 @@ export interface Client {
   notes?: string
 }
 
+export type CaseDecision = { id: string; date: string; title: string; notes: string }
+
 export interface Appointment {
+  caseId?: string
   id: string
   clientId: string
   clientName: string
@@ -29,6 +32,7 @@ export interface Appointment {
 }
 
 export interface Case {
+  decisions?: CaseDecision[]
   id: string
   name: string
   caseNumber: string
@@ -47,6 +51,7 @@ export interface Case {
 }
 
 export interface Task {
+  legalDeadline?: import("./deadlines").SavedDeadline
   id: string
   title: string
   description?: string

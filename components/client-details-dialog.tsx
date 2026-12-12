@@ -6,6 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { useAppointments } from "@/lib/appointments-context"
 import { Phone, Mail, FileText, Calendar } from "lucide-react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { ClientBalances } from "@/components/client-balances"
 import { AppointmentList } from "@/components/appointment-list"
 
 interface ClientDetailsDialogProps {
@@ -43,6 +44,7 @@ export function ClientDetailsDialog({ open, onOpenChange, client }: ClientDetail
         </DialogHeader>
 
         <div className="space-y-6">
+          {open && <ClientBalances key={client.id} clientId={client.id} />}
           {/* Client Info Card */}
           <Card className="border-primary/20 bg-card/90">
             <CardContent className="p-6">

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation"
 import { useAuth } from "@/lib/auth-context"
 import { AppointmentsProvider } from "@/lib/appointments-context"
 import { DataProvider } from "@/lib/data-context"
+import { WorkspaceSkeleton } from "@/components/workspace-skeleton"
+import { DeadlineAlert } from "@/components/deadline-alert"
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, isLoading, recovering } = useAuth()
@@ -13,8 +15,8 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
     if (recovering) router.replace("/reset-password")
     else if (!isLoading && !user) router.replace("/")
   }, [router, user, isLoading, recovering])
-  if (isLoading || !user || recovering) return <p role="status" className="p-6">جارٍ فتح أجندة المكتب…</p>
-  return <Suspense fallback={<p role="status" className="p-6">جارٍ تحميل الصفحة…</p>}>
-    <AppointmentsProvider><DataProvider>{children}</DataProvider></AppointmentsProvider>
+  if (isLoading || !user || recovering) return <WorkspaceSkeleton />
+  return <Suspense fallback={<WorkspaceSkeleton />}>
+    <AppointmentsProvider><DataProvider><DeadlineAlert />{children}</DataProvider></AppointmentsProvider>
   </Suspense>
 }

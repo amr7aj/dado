@@ -94,17 +94,17 @@ export default function ProfilePage() {
         <div className="min-w-0 flex-1 flex flex-col">
           <DashboardHeader />
 
-          <main className="flex-1 p-4 md:p-6">
+          <main className="flex-1 px-4 py-5 pb-12 md:px-7 md:py-7">
             <div className="mx-auto w-full max-w-6xl space-y-6">
-              <OfficePageHero title="الملف الشخصي" eyebrow="بطاقة المكتب" description="عدّل معلوماتك المهنية وبيانات التواصل والشعار والتوقيع." icon={User} tone="iris">
+              <OfficePageHero title="الملف الشخصي" eyebrow="بطاقة المكتب" description="عدّل معلوماتك المهنية وبيانات التواصل والشعار والتوقيع." icon={User}>
                 {!isEditing && (
-                  <Button onClick={() => setIsEditing(true)} className="">
+                  <Button onClick={() => setIsEditing(true)} className="min-h-11">
                     تعديل الملف الشخصي
                   </Button>
                 )}
               </OfficePageHero>
 
-              <Card className="p-6 border-primary/20 bg-card">
+              <Card className="border-primary/22 bg-card px-4 py-5 sm:px-7 sm:py-7">
                 {isEditing ? (
                   <form onSubmit={handleSubmit} className="space-y-6">
                     {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}

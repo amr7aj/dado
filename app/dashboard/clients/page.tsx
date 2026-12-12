@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
-import { useRouter } from "next/navigation"
+import { useRecordFocus } from "@/lib/use-record-focus"
+import { useRouter, useSearchParams } from "next/navigation"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { DashboardHeader } from "@/components/dashboard-header"
@@ -25,6 +26,9 @@ export default function ClientsPage() {
   const [selectedClient, setSelectedClient] = useState<Client | null>(null)
   const [isDetailsOpen, setIsDetailsOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState("")
+  const focusId = useSearchParams().get("focus")
+  useEffect(() => { if (focusId) setSearchQuery("") }, [focusId])
+  useRecordFocus(focusId, !searchQuery && clients.some((client) => client.id === focusId))
 
   useEffect(() => {
     if (!isLoading && !user) {

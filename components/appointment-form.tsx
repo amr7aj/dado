@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { useData } from "@/lib/data-context"
 import { useAppointments } from "@/lib/appointments-context"
 import { Calendar, Clock, Plus } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -23,6 +24,7 @@ interface AppointmentFormProps {
 
 export function AppointmentForm({ open, onOpenChange, selectedDate }: AppointmentFormProps) {
   const { addAppointment, clients, addClient } = useAppointments()
+  const { cases } = useData()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
   const [isNewClient, setIsNewClient] = useState(false)
@@ -41,6 +43,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
     type: "court-session" as Appointment["type"],
     location: "",
     caseNumber: "",
+    caseId: "",
     nextAppointmentDate: "",
     nextAppointmentTime: "09:00",
     nextAppointmentDescription: "",
@@ -78,6 +81,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
       setIsNewClient(false)
       setFormData((previous) => ({ ...previous, clientId: client.id }))
     }
+    const linkedCase = cases.find(record => record.clientId === client.id && record.id === formData.caseId)
     const saved = await addAppointment({
       clientId: client.id,
       clientName: client.name,
@@ -88,7 +92,8 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
       type: formData.type,
       status: "scheduled",
       location: formData.location,
-      caseNumber: formData.caseNumber,
+      caseNumber: linkedCase?.caseNumber ?? formData.caseNumber,
+      caseId: linkedCase?.id,
       nextAppointment: hasNextAppointment
         ? {
             date: formData.nextAppointmentDate,
@@ -117,6 +122,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
       type: "court-session",
       location: "",
       caseNumber: "",
+    caseId: "",
       nextAppointmentDate: "",
       nextAppointmentTime: "09:00",
       nextAppointmentDescription: "",
@@ -139,7 +145,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
             <Checkbox
               id="newClient"
               checked={isNewClient}
-              onCheckedChange={(checked) => setIsNewClient(checked as boolean)}
+              onCheckedChange={(checked) => { setIsNewClient(checked === true); setFormData(previous => ({ ...previous, caseId: "", caseNumber: "" })) }}
             />
             <Label htmlFor="newClient" className="cursor-pointer">
               عميل جديد
@@ -181,7 +187,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
               <Label htmlFor="client">اختر العميل *</Label>
               <Select
                 value={formData.clientId}
-                onValueChange={(value) => setFormData({ ...formData, clientId: value })}
+                onValueChange={(value) => setFormData({ ...formData, clientId: value, caseId: "", caseNumber: "" })}
                 required
               >
                 <SelectTrigger>
@@ -256,11 +262,19 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
             />
           </div>
 
+          {!isNewClient && cases.some(record => record.clientId === formData.clientId) && <label className="grid gap-2 text-sm font-medium">
+            ربط بملف قضية
+            <select className="min-h-11 rounded-md border bg-background px-3" value={formData.caseId} onChange={e => { const selected = cases.find(record => record.id === e.target.value && record.clientId === formData.clientId); setFormData({ ...formData, caseId: selected?.id ?? "", caseNumber: selected?.caseNumber ?? "" }) }}>
+              <option value="">من دون ربط</option>
+              {cases.filter(record => record.clientId === formData.clientId).map(record => <option value={record.id} key={record.id}>{record.name} · {record.caseNumber}</option>)}
+            </select>
+          </label>}
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
               <Label htmlFor="caseNumber">رقم القضية</Label>
               <Input
                 id="caseNumber"
+                readOnly={!!formData.caseId}
                 value={formData.caseNumber}
                 onChange={(e) => setFormData({ ...formData, caseNumber: e.target.value })}
               />

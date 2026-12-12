@@ -17,7 +17,7 @@ interface ClientCardProps {
 export function ClientCard({ client, appointmentCount, onEdit, onDelete, onViewDetails }: ClientCardProps) {
   const initials = client.name.trim().split(/\s+/).slice(0, 2).map((part) => Array.from(part)[0]).join("")
   return (
-    <Card className="h-full overflow-hidden">
+    <Card id={`record-${client.id}`} tabIndex={-1} className="h-full overflow-hidden focus-visible:ring-2 focus-visible:ring-ring">
       <CardContent className="flex h-full flex-col gap-4 p-4 sm:p-5">
         <div className="flex min-w-0 items-center gap-3">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-primary/15 bg-primary/10 font-bold text-primary" aria-hidden="true">{initials}</div>

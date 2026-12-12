@@ -3,7 +3,8 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
 import { ArrowDownLeft, BriefcaseBusiness, CalendarDays, CheckSquare, Clock, Users } from "lucide-react"
-import { MahdarContour } from "@/components/mahdar-contour"
+import { EmptyAgendaArt } from "@/components/empty-agenda-art"
+
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardHeader } from "@/components/dashboard-header"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
@@ -36,12 +37,15 @@ function Panel({ title, link, children }: { title: string; link: string; childre
   )
 }
 
-function Empty({ title, description, href, action }: { title: string; description: string; href: string; action: string }) {
+function Empty({ title, description, href, action, agendaArt = false }: { title: string; description: string; href: string; action: string; agendaArt?: boolean }) {
   return (
-    <div className="px-5 py-6 sm:py-8">
-      <p className="font-semibold">{title}</p>
+    <div className="relative flex min-h-31 flex-wrap items-center justify-between gap-3 px-5 py-6 sm:py-8">
+      <div className="min-w-0 flex-1">
+        <p className="font-semibold">{title}</p>
       <p className="mt-1 text-sm leading-6 text-muted-foreground">{description}</p>
-      <Link href={href} className="mt-2 inline-flex min-h-10 items-center text-sm font-semibold text-primary underline decoration-primary/35 underline-offset-4">{action}</Link>
+      <Link href={href} className="mt-2 inline-flex min-h-11 items-center rounded-lg border border-border bg-background px-3 text-sm font-semibold text-primary hover:border-primary/50">{action}</Link>
+      </div>
+      {agendaArt && <EmptyAgendaArt />}
     </div>
   )
 }
@@ -70,13 +74,9 @@ export default function DashboardPage() {
           <DashboardHeader />
           <main className="mx-auto max-w-[87rem] space-y-5 px-4 pt-4 pb-24 md:space-y-6 md:px-7 md:pt-7 xl:px-9">
             <section className="mahdar-cover relative overflow-hidden rounded-2xl border px-5 py-6 sm:flex sm:min-h-56 sm:items-end sm:justify-between sm:gap-6 sm:px-8 sm:py-8 xl:min-h-64 xl:p-10">
-              <MahdarContour />
               <div className="relative min-w-0">
-                <p className="mb-4 inline-flex min-h-7 items-center gap-2 rounded-full border border-[#93bb9f]/55 bg-[#0a332b]/70 px-3 text-xs font-semibold text-[#d9f3dc]">
-                  <span className="size-1.5 rounded-full bg-[#81dfb5]" aria-hidden /> المكتب القانوني
-                </p>
-                <p className="mb-3 flex items-center gap-2 text-sm font-medium text-[#f4d8a2]"><span className="h-px w-5 bg-current" /> {fullDate.format(parseCalendarDate(today))}</p>
-                <h1 className="text-[clamp(2rem,4.7vw,3.8rem)] font-bold leading-[1.13]">يوم المكتب</h1>
+                <p className="mb-3 text-xs font-semibold tracking-wide text-[#f4d8a2]">لوحة تحكم المكتب</p>
+                <h1 className="mahdar-date text-[clamp(2rem,4.7vw,3.8rem)] leading-[1.25]">{fullDate.format(parseCalendarDate(today))}</h1>
                 <p className="mt-3 max-w-lg text-sm leading-7 text-[#deeee2] sm:text-base">تابع الجلسات والمواعيد والمهام المستحقة، من مساحة عمل واحدة.</p>
               </div>
               <Button asChild className="relative mt-5 min-h-11 w-full border border-[#f3d9a1] bg-[#f3d9a1] text-[#0c3329] hover:bg-[#fff0c8] focus-visible:outline-[#f3d9a1] sm:mt-0 sm:w-auto">
@@ -87,7 +87,7 @@ export default function DashboardPage() {
               {tiles.map(({ tone, label, count, href, icon: Icon }) => (
                 <Link key={href} href={href} data-tone={tone} className="mahdar-metric mahdar-paper group min-w-0 rounded-xl border bg-card p-3.5 transition-[box-shadow,border-color] hover:border-primary/45 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <span className="mahdar-metric-icon grid size-9 shrink-0 place-items-center rounded-lg"><Icon size={17} aria-hidden /></span>
+                    <span className="mahdar-metric-icon inline-flex size-8 shrink-0 items-center justify-start"><Icon size={17} aria-hidden /></span>
                     <span className="rounded px-1 pt-0.5 text-[1.7rem] font-bold leading-none tabular-nums">{number.format(count)}</span>
                   </div>
                   <p className="mt-4 text-sm font-semibold leading-5 text-muted-foreground group-hover:text-foreground">{label}</p>
@@ -108,7 +108,7 @@ export default function DashboardPage() {
                       </li>
                     ))}
                   </ul>
-                ) : <Empty title="لا مواعيد مسجّلة اليوم" description="تظهر هنا جلسات المحكمة والاستشارات حسب وقتها." href="/dashboard/agenda" action="افتح الأجندة لإضافة موعد" />}
+                ) : <Empty agendaArt title="لا مواعيد مسجّلة اليوم" description="تظهر هنا جلسات المحكمة والاستشارات حسب وقتها." href="/dashboard/agenda" action="افتح الأجندة لإضافة موعد" />}
               </Panel>
               <Panel title="مهام للمتابعة" link="/dashboard/tasks">
                 {openTasks.length ? (
@@ -131,7 +131,7 @@ export default function DashboardPage() {
             <Panel title="المواعيد القادمة" link="/dashboard/agenda">
               {upcoming.length ? <ul className="divide-y">
                 {upcoming.slice(0, 5).map((appointment) => <li key={appointment.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-muted text-muted-foreground"><Clock size={17} aria-hidden /></span>
+                  <span className="inline-flex size-8 shrink-0 items-center justify-start bg-muted text-muted-foreground"><Clock size={17} aria-hidden /></span>
                   <div className="min-w-0 flex-1">
                     <p className="break-words font-semibold">{appointment.title}</p>
                     <p className="mt-1 break-words text-sm text-muted-foreground">{shortDate.format(parseCalendarDate(appointment.date))} · <bdi dir="ltr">{appointment.time}</bdi>{appointment.clientName ? ` · ${appointment.clientName}` : ""}</p>

@@ -1,5 +1,6 @@
 "use client"
 
+import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
 import { Download, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -10,6 +11,7 @@ interface InstallEvent extends Event {
 }
 
 export function InstallApp() {
+  const pathname = usePathname()
   const [install, setInstall] = useState<InstallEvent | null>(null)
   const [standalone, setStandalone] = useState(true)
   const [instructions, setInstructions] = useState(false)
@@ -55,7 +57,7 @@ export function InstallApp() {
   }
 
   if (standalone) return null
-  return <aside className="fixed bottom-3 left-3 z-30 max-w-[calc(100%-1.5rem)]">
+  return <aside className={"fixed left-3 z-30 max-w-[calc(100%-1.5rem)] " + (pathname.startsWith("/dashboard") ? "mahdar-install-workspace" : "bottom-3")}>
     {instructions && <div className="relative mb-2 max-w-xs space-y-2 rounded-lg border bg-card p-4 text-sm shadow-lg">
       <Button type="button" aria-label="إغلاق" variant="ghost" size="icon" className="absolute left-1 top-1" onClick={() => setInstructions(false)}><X size={15} /></Button>
       <p className="font-semibold">تثبيت مَحضر</p>

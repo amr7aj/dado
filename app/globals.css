@@ -3,20 +3,29 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@font-face {
+  font-family: Amiri;
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/amiri-arabic-400.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-089F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF, U+10E60-10E7F, U+10EC0-10EFF;
+}
+
 :root {
-  --background: #f7f4eb;
-  --foreground: #102320;
-  --card: #fffdf7;
+  --background: #f7f4ed;
+  --foreground: #102420;
+  --card: #fffdf8;
   --card-foreground: #102320;
   --popover: #fffdf7;
   --popover-foreground: #102320;
-  --primary: #006254;
+  --primary: #006252;
   --primary-foreground: #fffdfa;
-  --secondary: #72521f;
+  --secondary: #755120;
   --secondary-foreground: #fff9e9;
   --muted: #edf0e7;
   --muted-foreground: #4d6058;
-  --accent: #dbefe5;
+  --accent: #dceee4;
   --accent-foreground: #16483b;
   --destructive: #aa2e43;
   --destructive-foreground: #ffffff;
@@ -124,67 +133,50 @@
 }
 
 @layer components {
-  .mahdar-nav {
-    color: #f5f2e8;
-    background-color: #082e29;
-    background-image:
-      radial-gradient(ellipse at 115% 1%, #124a3c 0, transparent 56%),
-      linear-gradient(180deg, #082e29 63%, #061f1d);
-  }
-
+  .mahdar-nav { color: #f5f2e8; background: #122f27; }
   .mahdar-cover {
     isolation: isolate;
     color: #fff9eb;
-    background-color: #07332b;
-    background-image:
-      radial-gradient(ellipse at 0% 40%, #00816a 0, transparent 57%),
-      radial-gradient(ellipse at 62% 125%, #246449 0, transparent 56%),
-      linear-gradient(112deg, #0d5142 0%, #08392f 47%, #082c27 100%);
-    border-color: #316a57;
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / .15), 0 18px 34px -29px rgb(7 51 43 / .75);
+    background: #122f27;
+    border-color: #3c594c;
   }
 
   .mahdar-paper {
     box-shadow: 0 1px 2px rgb(9 47 37 / .05), 0 10px 24px -24px rgb(9 47 37 / .42);
   }
 
+  .mahdar-date {
+    font-family: Amiri, "Traditional Arabic", "Times New Roman", serif;
+    font-weight: 400;
+    line-height: 1.65;
+  }
+
+  .mahdar-empty-art { color: #3a8772; }
+  .dark .mahdar-empty-art { color: #86c9aa; }
+
+  .mahdar-skeleton {
+    border: 1px solid var(--border);
+    background-color: var(--muted);
+    background-image: linear-gradient(110deg, transparent 26%, color-mix(in srgb, var(--card) 74%, transparent) 48%, transparent 73%);
+    background-size: 250% 100%;
+    animation: mahdar-skeleton-travel 1.5s ease-in-out infinite;
+  }
+
+  .mahdar-mobile-tabs {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    box-shadow: 0 -7px 25px -20px rgb(9 47 37 / .44);
+  }
+  body:has(.mahdar-mobile-tabs-root) { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
+  .mahdar-install-workspace { bottom: calc(4.7rem + env(safe-area-inset-bottom, 0px)); }
+
   .mahdar-auth-paper {
     box-shadow: 0 16px 70px -48px rgb(7 51 43 / .55);
   }
 
-  .mahdar-cover .mahdar-contour {
-    pointer-events: none;
-    position: absolute;
-    z-index: -1;
-    inset-inline-end: -10%;
-    top: -19%;
-    height: 141%;
-    width: min(63%, 48rem);
-    color: #e7d199;
-    opacity: .46;
-  }
+  .mahdar-cover .mahdar-contour { display: none; }
+  .mahdar-metric { border-inline-start: 2px solid #9a7837; }
+  .mahdar-metric-icon { color: var(--primary); background: transparent; }
 
-  .mahdar-metric {
-    --metric-ink: #075646;
-    --metric-wash: #d7eee3;
-    border-inline-start: 3px solid color-mix(in srgb, var(--metric-ink) 49%, var(--border));
-    background-image: linear-gradient(122deg, transparent 64%, color-mix(in srgb, var(--metric-wash) 33%, transparent));
-  }
-
-  .mahdar-metric[data-tone="brass"] { --metric-ink: #72521f; --metric-wash: #f1e5c4; }
-  .mahdar-metric[data-tone="berry"] { --metric-ink: #874361; --metric-wash: #f1deea; }
-  .mahdar-metric[data-tone="blue"] { --metric-ink: #275b73; --metric-wash: #dbebf2; }
-
-  .dark .mahdar-metric { --metric-ink: #99e4c1; --metric-wash: #28493a; }
-  .dark .mahdar-metric[data-tone="brass"] { --metric-ink: #efc786; --metric-wash: #493d2d; }
-  .dark .mahdar-metric[data-tone="berry"] { --metric-ink: #f1b3d5; --metric-wash: #452c3a; }
-  .dark .mahdar-metric[data-tone="blue"] { --metric-ink: #a3d8ea; --metric-wash: #263d4e; }
-
-  .mahdar-metric-icon { color: var(--metric-ink); background: var(--metric-wash); }
-
-  @media (max-width: 640px) {
-    .mahdar-cover .mahdar-contour { width: 61%; inset-inline-end: -26%; opacity: .31; }
-  }
 }
 
 @layer base {
@@ -201,7 +193,17 @@
   }
 }
 
+@keyframes mahdar-skeleton-travel {
+  from { background-position: 105% 50%; }
+  to { background-position: -48% 50%; }
+}
+
+@layer base {
+  svg.lucide { stroke-width: 1.55; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .mahdar-skeleton { animation: none; background-image: none; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;

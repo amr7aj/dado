@@ -88,7 +88,7 @@ export default function SignupPage() {
     <div className="min-h-screen flex items-center justify-center px-4 py-8 pb-24 md:px-8">
       <AuthBackground />
 
-      <Card className="mahdar-auth-paper w-full max-w-xl overflow-hidden rounded-2xl p-0">
+      <Card className="mahdar-auth-paper w-full max-w-xl overflow-hidden rounded-[1.4rem] p-0">
         <CardHeader className="mahdar-cover relative overflow-hidden gap-2.5 px-5 py-5 text-start sm:px-7 sm:py-6">
           <MahdarContour />
           <MahdarMark className="mb-1 size-11 rounded-xl border border-[#91bd9f]/55" />

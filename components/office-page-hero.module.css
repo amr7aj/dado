@@ -13,15 +13,9 @@
   border: 1px solid color-mix(in srgb, var(--thread) 24%, var(--ink));
   border-radius: clamp(1.1rem, 3vw, 1.65rem);
   color: #fffaf0;
-  background:
-    radial-gradient(ellipse at 2% 12%, color-mix(in srgb, var(--thread) 24%, transparent), transparent 58%),
-    linear-gradient(132deg, var(--mist), var(--ink) 70%);
-  box-shadow: 0 16px 38px -28px var(--ink);
+  background: #122f27;
   min-height: 10.5rem;
 }
-.hero[data-tone="iris"] { --ink: #292940; --mist: #474768; --thread: #e2c2ff; }
-.hero[data-tone="rose"] { --ink: #3a282d; --mist: #684448; --thread: #f6b6a2; }
-.hero[data-tone="ochre"] { --ink: #3a3021; --mist: #625136; --thread: #f3ce88; }
 .copy { position: relative; z-index: 1; flex: 1 1 17rem; min-width: 0; }
 .kicker { color: var(--thread); font-size: .79rem; font-weight: 720; display: flex; align-items: center; gap: .45rem; }
 .kicker span { background: currentColor; height: .33rem; width: .33rem; rotate: 45deg; }
@@ -37,13 +31,9 @@
 }
 .actions :global([data-slot="button"]:hover) { background: white; }
 .actions :global([data-slot="button"]:focus-visible) { outline: 2px solid var(--thread); outline-offset: 3px; }
-.art { pointer-events: none; position: absolute; z-index: 0; inset-inline-end: 4.5%; inset-block-start: 49%; translate: 0 -43%; width: 10.7rem; aspect-ratio: 1; color: var(--thread); opacity: .68; display: grid; place-items: center; }
-.art span { position: absolute; inset: 5%; border: 1px solid color-mix(in srgb, currentColor 50%, transparent); border-radius: 48% 48% 12% 12%; }
-.art span:nth-child(2) { inset: -5%; opacity: .65; }
-.art span:nth-child(3) { inset: -15%; opacity: .38; }
-.art span:nth-child(4) { inset: -25%; opacity: .22; }
+.art { pointer-events: none; position: absolute; z-index: 0; inset-inline-end: 4.5%; inset-block-start: 49%; translate: 0 -43%; width: 4rem; aspect-ratio: 1; color: var(--thread); opacity: .68; display: grid; place-items: center; }
 .art svg { position: relative; margin-inline-end: 0; margin-block-end: 1.4rem; }
 @media (max-width: 640px) {
   .hero { min-height: 0; gap: .85rem; }
-  .art { opacity: .27; inset-inline-end: -2.6rem; width: 8.5rem; }
+  .art { display: none; }
 }

@@ -3,6 +3,7 @@
 import { parseCalendarDate } from "@/lib/calendar-date"
 import type React from "react"
 
+import Link from "next/link"
 import { useState, useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
@@ -329,9 +330,9 @@ export default function TasksPage() {
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        <Button variant="ghost" size="icon" aria-label="تعديل المهمة" onClick={() => handleEdit(task)}>
+                        {task.legalDeadline ? <Button asChild size="sm" variant="outline"><Link href="/dashboard/deadlines">عرض المهلة</Link></Button> : <Button variant="ghost" size="icon" aria-label="تعديل المهمة" onClick={() => handleEdit(task)}>
                           <Edit className="h-4 w-4" />
-                        </Button>
+                        </Button>}
                         <Button variant="ghost" size="icon" aria-label="حذف المهمة" onClick={() => { if (window.confirm("حذف المهمة؟ لا يمكن التراجع.")) deleteTask(task.id) }}>
                           <Trash2 className="h-4 w-4 text-red-500" />
                         </Button>
