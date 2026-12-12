@@ -23,6 +23,7 @@ interface AppointmentFormProps {
 
 export function AppointmentForm({ open, onOpenChange, selectedDate }: AppointmentFormProps) {
   const { addAppointment, clients, addClient } = useAppointments()
+  const [saving, setSaving] = useState(false)
   const [error, setError] = useState("")
   const [isNewClient, setIsNewClient] = useState(false)
   const [hasNextAppointment, setHasNextAppointment] = useState(false)
@@ -45,9 +46,10 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
     nextAppointmentDescription: "",
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
+    if (saving) return
     setError("")
     if (!formData.title.trim() || !formData.date || !formData.time) {
       setError("أدخل عنوان الموعد وتاريخه ووقته.")
@@ -60,17 +62,23 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
       return
     }
 
+    setSaving(true)
     const client = isNewClient
       ? (formData.newClientName.trim() && formData.newClientPhone.trim()
-          ? addClient({ name: formData.newClientName.trim(), phone: formData.newClientPhone.trim(), email: formData.newClientEmail.trim() || undefined })
+          ? await addClient({ name: formData.newClientName.trim(), phone: formData.newClientPhone.trim(), email: formData.newClientEmail.trim() || undefined })
           : undefined)
       : clients.find((candidate) => candidate.id === formData.clientId)
     if (!client) {
-      setError("اختر موكّلاً أو أضف اسمه ورقم هاتفه.")
+      setError("اختر موكّلاً أو أضف اسمه ورقم هاتفه وتحقق من الاتصال.")
+      setSaving(false)
       return
     }
 
-    addAppointment({
+    if (isNewClient) {
+      setIsNewClient(false)
+      setFormData((previous) => ({ ...previous, clientId: client.id }))
+    }
+    const saved = await addAppointment({
       clientId: client.id,
       clientName: client.name,
       title: formData.title.trim(),
@@ -90,6 +98,11 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
         : undefined,
     })
 
+    setSaving(false)
+    if (!saved) {
+      setError("تعذّر حفظ الموعد. تحقّق من الاتصال وحاول مجدداً.")
+      return
+    }
     onOpenChange(false)
     setFormData({
       clientId: "",
@@ -321,7 +334,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
           )}
 
           <div className="flex gap-3 pt-4">
-            <Button type="submit" className="flex-1 bg-secondary hover:bg-secondary/90">
+            <Button disabled={saving} type="submit" className="flex-1 bg-secondary hover:bg-secondary/90">
               <Plus className="w-4 h-4 ml-2" />
               إضافة الموعد
             </Button>

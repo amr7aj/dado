@@ -40,14 +40,21 @@ export default function CasesPage() {
     notes: "",
   })
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState("")
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (editingCase) {
-      updateCase(editingCase.id, formData)
-      setEditingCase(null)
-    } else {
-      addCase(formData)
+    if (saving) return
+    setSaveError("")
+    if (!formData.clientId || !formData.name.trim() || !formData.caseNumber.trim()) {
+      setSaveError("أدخل اسم القضية ورقمها واختر الموكّل.")
+      return
     }
+    setSaving(true)
+    const saved = editingCase ? await updateCase(editingCase.id, formData) : await addCase(formData)
+    setSaving(false)
+    if (!saved) { setSaveError("لم تُحفظ القضية. تحقّق من الاتصال وحاول مجدداً."); return }
+    setEditingCase(null)
     setIsAddDialogOpen(false)
     resetForm()
   }
@@ -130,6 +137,7 @@ export default function CasesPage() {
                     <DialogTitle>{editingCase ? "تعديل القضية" : "إضافة قضية جديدة"}</DialogTitle>
                   </DialogHeader>
                   <form onSubmit={handleSubmit} className="space-y-4">
+                    {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>اسم القضية</Label>
@@ -271,7 +279,7 @@ export default function CasesPage() {
                       <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
                         إلغاء
                       </Button>
-                      <Button type="submit">{editingCase ? "تحديث" : "إضافة"}</Button>
+                      <Button disabled={saving} type="submit">{editingCase ? "تحديث" : "إضافة"}</Button>
                     </div>
                   </form>
                 </DialogContent>

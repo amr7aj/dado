@@ -21,6 +21,8 @@ export default function ProfilePage() {
   const { profile, updateProfile } = useData()
   const [isEditing, setIsEditing] = useState(false)
 
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState("")
   const [formData, setFormData] = useState({
     fullName: "",
     licenseNumber: "",
@@ -70,9 +72,14 @@ export default function ProfilePage() {
     )
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    updateProfile(formData)
+    if (saving) return
+    setSaveError("")
+    setSaving(true)
+    const saved = await updateProfile(formData)
+    setSaving(false)
+    if (!saved) { setSaveError("لم يُحفظ الملف الشخصي. تحقّق من الاتصال وحاول مجدداً."); return }
     setIsEditing(false)
   }
 
@@ -103,6 +110,7 @@ export default function ProfilePage() {
               <Card className="p-6 border-primary/20 bg-card/90 backdrop-blur-sm">
                 {isEditing ? (
                   <form onSubmit={handleSubmit} className="space-y-6">
+                    {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       <div>
                         <Label className="flex items-center gap-2">
@@ -196,7 +204,7 @@ export default function ProfilePage() {
                       <Button type="button" variant="outline" onClick={() => setIsEditing(false)}>
                         إلغاء
                       </Button>
-                      <Button type="submit" className="gap-2">
+                      <Button disabled={saving} type="submit" className="gap-2">
                         <Save className="h-4 w-4" />
                         حفظ التغييرات
                       </Button>

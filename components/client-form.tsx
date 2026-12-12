@@ -48,15 +48,17 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
     }
   }, [client, open])
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState("")
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-
-    if (client) {
-      updateClient(client.id, formData)
-    } else {
-      addClient(formData)
-    }
-
+    if (saving) return
+    setSaveError("")
+    if (!formData.name.trim()) { setSaveError("أدخل اسم الموكّل."); return }
+    setSaving(true)
+    const saved = client ? await updateClient(client.id, formData) : !!(await addClient(formData))
+    setSaving(false)
+    if (!saved) { setSaveError("لم يُحفظ الموكّل. تحقّق من الاتصال وحاول مجدداً."); return }
     onOpenChange(false)
   }
 
@@ -71,6 +73,7 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
+                    {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
           <div className="space-y-2">
             <Label htmlFor="name">الاسم الكامل *</Label>
             <Input
@@ -126,7 +129,7 @@ export function ClientForm({ open, onOpenChange, client }: ClientFormProps) {
           </div>
 
           <div className="flex gap-3 pt-4">
-            <Button type="submit" className="flex-1 bg-secondary hover:bg-secondary/90">
+            <Button disabled={saving} type="submit" className="flex-1 bg-secondary hover:bg-secondary/90">
               {client ? (
                 <>
                   <Save className="w-4 h-4 ml-2" />

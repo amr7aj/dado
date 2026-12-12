@@ -19,14 +19,13 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const { login, user } = useAuth()
+  const { login, user, configured, recovering, isLoading: checkingSession } = useAuth()
   const router = useRouter()
 
   useEffect(() => {
-    if (user) {
-      router.push("/dashboard")
-    }
-  }, [user, router])
+    if (recovering) router.replace("/reset-password")
+    else if (user) router.replace("/dashboard")
+  }, [user, router, recovering])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -46,11 +45,9 @@ export default function LoginPage() {
       return
     }
 
-    const success = await login(email.trim(), password)
-
-    if (!success) {
-      setError("تعذّر الدخول. تأكد من البريد وكلمة المرور، واستعمل المتصفح الذي أنشأت عليه الحساب.")
-    }
+    const result = await login(email.trim(), password)
+    if (result === "confirm-email") setError("افتح رابط تأكيد البريد قبل تسجيل الدخول.")
+    if (result === "failed") setError("تعذّر الدخول. تأكّد من البريد وكلمة المرور والاتصال.")
 
     setIsLoading(false)
   }
@@ -70,11 +67,12 @@ export default function LoginPage() {
           <CardDescription className="text-base duration-700 delay-100">
             تابع مواعيد الجلسات والقضايا والمهام من مكان واحد
           </CardDescription>
-          <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">نسخة تجريبية على هذا المتصفح فقط. لا تستخدم بيانات موكّلين حقيقية.</p>
+          <p className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">سجلات مكتبك متاحة من أجهزتك بعد تسجيل الدخول.</p>
         </CardHeader>
 
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-5">
+            {!checkingSession && !configured && <p role="status" className="rounded border border-border p-3 text-sm">لم يكتمل ربط قاعدة البيانات بعد.</p>}
             {error && (
               <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 duration-300">
                 <AlertCircle className="w-5 h-5 flex-shrink-0" />
@@ -146,6 +144,7 @@ export default function LoginPage() {
               </p>
             </div>
           </form>
+          <Link href="/forgot-password" className="mt-4 block text-center text-sm underline">نسيت كلمة المرور؟</Link>
         </CardContent>
       </Card>
     </div>

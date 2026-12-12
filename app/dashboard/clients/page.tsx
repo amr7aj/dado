@@ -51,9 +51,9 @@ export default function ClientsPage() {
     setIsFormOpen(true)
   }
 
-  const handleDelete = (clientId: string) => {
-    if (confirm("هل أنت متأكد من حذف هذا العميل؟")) {
-      deleteClient(clientId)
+  const handleDelete = async (clientId: string) => {
+    if (confirm("هل أنت متأكد من حذف هذا الموكّل؟ لن يُحذف إذا كانت له مواعيد أو قضايا مسجّلة.") && !(await deleteClient(clientId))) {
+      window.alert("تعذّر الحذف. تحقق من المواعيد والقضايا المرتبطة بالموكّل ومن الاتصال.")
     }
   }
 

@@ -1,13 +1,14 @@
 import type React from "react"
 import type { Metadata } from "next"
 import { AuthProvider } from "@/lib/auth-context"
-import { AppointmentsProvider } from "@/lib/appointments-context"
-import { DataProvider } from "@/lib/data-context"
+import { InstallApp } from "@/components/install-app"
 import { ThemeProvider } from "@/lib/theme-context"
 import "./globals.css"
 
 export const metadata: Metadata = {
   title: "أجندة المحامي - Lawyer Agenda",
+  appleWebApp: { capable: true, title: "دادو", statusBarStyle: "default" },
+  icons: { apple: "/icons/192", icon: "/icons/192" },
   description: "نظام إدارة المواعيد والجلسات القانونية",
 }
 
@@ -21,9 +22,8 @@ export default function RootLayout({
       <body className="antialiased">
         <ThemeProvider>
           <AuthProvider>
-            <AppointmentsProvider>
-              <DataProvider>{children}</DataProvider>
-            </AppointmentsProvider>
+            {children}
+            <InstallApp />
           </AuthProvider>
         </ThemeProvider>
       </body>

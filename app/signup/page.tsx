@@ -22,14 +22,14 @@ export default function SignupPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
-  const { signup, user } = useAuth()
+  const { signup, user, configured, isLoading: checkingSession, recovering } = useAuth()
+  const [submitted, setSubmitted] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
-    if (user) {
-      router.push("/dashboard")
-    }
-  }, [user, router])
+    if (recovering) router.replace("/reset-password")
+    else if (user) router.replace("/dashboard")
+  }, [user, router, recovering])
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -61,11 +61,13 @@ export default function SignupPage() {
       return
     }
 
-    const success = await signup(name.trim(), email.trim(), password)
-
-    if (!success) {
-      setError("تعذّر إنشاء الحساب. تأكد أن البريد غير مستخدم وأن المتصفح يسمح بالتخزين.")
+    const result = await signup(name.trim(), email.trim(), password)
+    if (result === "confirm-email") {
+      setSubmitted(true)
+      setPassword("")
+      setConfirmPassword("")
     }
+    if (result === "failed") setError("تعذّر إنشاء الحساب. تأكد من البيانات والاتصال وحاول مجدداً.")
 
     setIsLoading(false)
   }
@@ -88,7 +90,8 @@ export default function SignupPage() {
         </CardHeader>
 
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          {submitted ? <p role="status" className="rounded border border-border p-3 text-sm">إذا أمكن إنشاء الحساب، سيصلك رابط تأكيد البريد. افتحه لإكمال التسجيل.</p> : <form onSubmit={handleSubmit} className="space-y-4">
+            {!checkingSession && !configured && <p role="status" className="rounded border p-3 text-sm">لم يكتمل ربط قاعدة البيانات بعد.</p>}
             {error && (
               <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 duration-300">
                 <AlertCircle className="w-5 h-5 flex-shrink-0" />
@@ -203,7 +206,7 @@ export default function SignupPage() {
                 </Link>
               </p>
             </div>
-          </form>
+          </form>}
         </CardContent>
       </Card>
     </div>

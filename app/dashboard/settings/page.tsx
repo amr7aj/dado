@@ -34,8 +34,8 @@ export default function SettingsPage() {
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>الحساب التجريبي</CardTitle>
-                <CardDescription>الحساب وسجل العمل موجودان في هذا المتصفح فقط. لا توجد مزامنة أو نسخة احتياطية تلقائية.</CardDescription>
+                <CardTitle>حساب المكتب</CardTitle>
+                <CardDescription>تُحفظ السجلات على الخادم وتظهر عند فتح حسابك على جهاز آخر.</CardDescription>
               </CardHeader>
               <CardContent>
                 <dl className="grid gap-2 text-sm">

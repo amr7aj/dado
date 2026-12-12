@@ -1,105 +1,127 @@
 "use client"
 
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react"
+import type { User as SupabaseUser } from "@supabase/supabase-js"
 import { useRouter } from "next/navigation"
-import { makeDemoPassword, verifyDemoPassword, type DemoPassword } from "./demo-password"
-import { readList, readLocal } from "./demo-storage"
+import { getSupabase } from "./supabase"
 
-interface User {
-  id: string
-  name: string
-  email: string
-  registeredAt?: string
-  blocked?: boolean
-}
-
-type Account = User & { password?: string; verifier?: DemoPassword }
+type User = { id: string; name: string; email: string; registeredAt: string }
+type SignupResult = "signed-in" | "confirm-email" | "failed"
+type LoginResult = "signed-in" | "confirm-email" | "failed"
 
 interface AuthContextType {
   user: User | null
-  login: (email: string, password: string) => Promise<boolean>
-  signup: (name: string, email: string, password: string) => Promise<boolean>
-  logout: () => void
+  login: (email: string, password: string) => Promise<LoginResult>
+  signup: (name: string, email: string, password: string) => Promise<SignupResult>
+  logout: () => Promise<void>
   isLoading: boolean
+  configured: boolean
+  recovering: boolean
+  sendReset: (email: string) => Promise<boolean>
+  finishReset: (password: string) => Promise<boolean>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
-const accountsKey = "lawyer-agenda-users"
-const sessionKey = "lawyer-agenda-user"
 const normalizeEmail = (email: string) => email.trim().toLowerCase()
 
-function accountView({ id, name, email, registeredAt }: User): User {
-  return { id, name, email, registeredAt }
-}
-
-function accounts() {
-  return readList<Account>(accountsKey).filter((a) => a && typeof a.id === "string" && typeof a.email === "string")
+function userView(account: SupabaseUser): User {
+  const name = account.user_metadata?.full_name
+  return {
+    id: account.id,
+    name: typeof name === "string" && name.trim() ? name : "المستخدم",
+    email: account.email ?? "",
+    registeredAt: account.created_at,
+  }
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [configured, setConfigured] = useState(false)
+  const [recovering, setRecovering] = useState(false)
   const router = useRouter()
 
   useEffect(() => {
-    const session = readLocal<Partial<User> | null>(sessionKey, null)
-    const account = accounts().find((a) => a.id === session?.id && !a.blocked)
-    setUser(account ? accountView(account) : null)
-    setIsLoading(false)
+    const client = getSupabase()
+    setConfigured(!!client)
+    if (!client) {
+      setIsLoading(false)
+      return
+    }
+    const { data: { subscription } } = client.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") setRecovering(true)
+      if (event === "SIGNED_OUT") setRecovering(false)
+      setUser(session?.user ? userView(session.user) : null)
+      setIsLoading(false)
+    })
+    return () => subscription.unsubscribe()
   }, [])
 
-  const openSession = (account: User) => {
-    const profile = accountView(account)
-    localStorage.setItem(sessionKey, JSON.stringify(profile))
-    setUser(profile)
-    router.replace("/dashboard")
+  const login = async (email: string, password: string): Promise<LoginResult> => {
+    const client = getSupabase()
+    if (!client) return "failed"
+    try {
+      const { error } = await client.auth.signInWithPassword({ email: normalizeEmail(email), password })
+      if (error) return error.code === "email_not_confirmed" ? "confirm-email" : "failed"
+      router.replace("/dashboard")
+      return "signed-in"
+    } catch { return "failed" }
   }
 
-  const login = async (email: string, password: string) => {
+  const signup = async (name: string, email: string, password: string): Promise<SignupResult> => {
+    const client = getSupabase()
+    if (!client || password.length < 8 || !name.trim()) return "failed"
     try {
-      const match = accounts().find((a) => normalizeEmail(a.email) === normalizeEmail(email))
-      if (!match || match.blocked) return false
-      if (match.verifier) {
-        if (!(await verifyDemoPassword(password, match.verifier))) return false
-      } else {
-        if (typeof match.password !== "string" || match.password !== password) return false
-        const verifier = await makeDemoPassword(password)
-        const current = accounts()
-        const previous = current.find((a) => a.id === match.id && a.password === password && !a.blocked)
-        if (!previous) return false
-        const upgraded: Account = { ...accountView(previous), verifier }
-        localStorage.setItem(accountsKey, JSON.stringify(current.map((a) => a.id === match.id ? upgraded : a)))
+      const { data, error } = await client.auth.signUp({
+        email: normalizeEmail(email), password,
+        options: { data: { full_name: name.trim() }, emailRedirectTo: window.location.origin },
+      })
+      if (error) return "failed"
+      if (!data.session) return "confirm-email"
+      router.replace("/dashboard")
+      return "signed-in"
+    } catch { return "failed" }
+  }
+
+  const logout = async () => {
+    try {
+      const error = (await getSupabase()?.auth.signOut({ scope: "local" }))?.error
+      if (error) {
+        window.alert("تعذّر تسجيل الخروج. تحقّق من الاتصال وحاول مجدداً.")
+        return
       }
-      openSession(match)
-      return true
+      setUser(null)
+      setRecovering(false)
+      router.replace("/")
     } catch {
-      return false
+      window.alert("تعذّر تسجيل الخروج. تحقّق من الاتصال وحاول مجدداً.")
     }
   }
 
-  const signup = async (name: string, email: string, password: string) => {
+  const sendReset = async (email: string) => {
+    const client = getSupabase()
+    if (!client) return false
     try {
-      const normalized = normalizeEmail(email)
-      if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized) || password.length < 8) return false
-      const verifier = await makeDemoPassword(password)
-      const current = accounts()
-      if (current.some((a) => normalizeEmail(a.email) === normalized)) return false
-      const account: Account = { id: crypto.randomUUID(), name: name.trim(), email: normalized, verifier, registeredAt: new Date().toISOString() }
-      localStorage.setItem(accountsKey, JSON.stringify([...current, account]))
-      openSession(account)
+      const { error } = await client.auth.resetPasswordForEmail(normalizeEmail(email), {
+        redirectTo: window.location.origin + "/reset-password",
+      })
+      return !error
+    } catch { return false }
+  }
+
+  const finishReset = async (password: string) => {
+    const client = getSupabase()
+    if (!client || !recovering || password.length < 8) return false
+    try {
+      const { error } = await client.auth.updateUser({ password })
+      if (error) return false
+      setRecovering(false)
+      router.replace("/dashboard")
       return true
-    } catch {
-      return false
-    }
+    } catch { return false }
   }
 
-  const logout = () => {
-    localStorage.removeItem(sessionKey)
-    setUser(null)
-    router.replace("/")
-  }
-
-  return <AuthContext.Provider value={{ user, login, signup, logout, isLoading }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ user, login, signup, logout, isLoading, configured, recovering, sendReset, finishReset }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {

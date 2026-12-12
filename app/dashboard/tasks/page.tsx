@@ -29,6 +29,8 @@ export default function TasksPage() {
   const [filterStatus, setFilterStatus] = useState<string>("all")
   const [filterPriority, setFilterPriority] = useState<string>("all")
 
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState("")
   const [formData, setFormData] = useState({
     title: "",
     description: "",
@@ -56,33 +58,23 @@ export default function TasksPage() {
     )
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    const selectedCase = cases.find((c) => c.id === formData.caseId)
-
-    if (editingTask) {
-      updateTask(editingTask.id, {
-        ...formData,
-        caseName: selectedCase?.name,
-      })
-    } else {
-      addTask({
-        ...formData,
-        caseName: selectedCase?.name,
-      })
+    if (saving) return
+    setSaveError("")
+    if (!formData.title.trim() || !formData.dueDate) {
+      setSaveError("أدخل عنوان المهمة وتاريخ الاستحقاق.")
+      return
     }
-
+    setSaving(true)
+    const selectedCase = cases.find((c) => c.id === formData.caseId)
+    const taskData = { ...formData, caseName: selectedCase?.name, caseId: selectedCase?.id }
+    const saved = editingTask ? await updateTask(editingTask.id, taskData) : await addTask(taskData)
+    setSaving(false)
+    if (!saved) { setSaveError("لم تُحفظ المهمة. تحقّق من الاتصال وحاول مجدداً."); return }
     setIsDialogOpen(false)
     setEditingTask(null)
-    setFormData({
-      title: "",
-      description: "",
-      dueDate: "",
-      priority: "medium",
-      status: "pending",
-      caseId: "",
-      caseName: "",
-    })
+    setFormData({ title: "", description: "", dueDate: "", priority: "medium", status: "pending", caseId: "", caseName: "" })
   }
 
   const handleEdit = (task: Task) => {
@@ -162,6 +154,7 @@ export default function TasksPage() {
                     <DialogTitle>{editingTask ? "تعديل المهمة" : "إضافة مهمة جديدة"}</DialogTitle>
                   </DialogHeader>
                   <form onSubmit={handleSubmit} className="space-y-4">
+                    {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
                     <div>
                       <Label>عنوان المهمة</Label>
                       <Input
@@ -252,7 +245,7 @@ export default function TasksPage() {
                       <Button type="button" variant="outline" onClick={() => setIsDialogOpen(false)}>
                         إلغاء
                       </Button>
-                      <Button type="submit">{editingTask ? "حفظ التعديلات" : "إضافة المهمة"}</Button>
+                      <Button disabled={saving} type="submit">{editingTask ? "حفظ التعديلات" : "إضافة المهمة"}</Button>
                     </div>
                   </form>
                 </DialogContent>
