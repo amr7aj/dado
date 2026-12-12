@@ -3,12 +3,12 @@
 begin;
 
 create function public.dado_increment_revision()
-returns trigger language plpgsql set search_path = '' as $
+returns trigger language plpgsql set search_path = '' as $revision$
 begin
   new.revision = old.revision + 1;
   return new;
 end;
-$;
+$revision$;
 revoke all on function public.dado_increment_revision() from public, anon, authenticated;
 
 create table public.dado_clients (
