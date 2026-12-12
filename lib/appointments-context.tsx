@@ -3,11 +3,11 @@
 import { dateKey } from "@/lib/calendar-date"
 import { createContext, useContext, type ReactNode } from "react"
 import type { Appointment, Client } from "./types"
-import { useCloudRows } from "./cloud-rows"
-import { WorkspaceStatus } from "./workspace-status"
+import { useCloudRows, type CloudState } from "./cloud-rows"
 import { useAuth } from "./auth-context"
 
 interface AppointmentsContextType {
+  cloudSources: CloudState[]
   appointments: Appointment[]
   clients: Client[]
   addAppointment: (appointment: Omit<Appointment, "id" | "createdAt" | "userId">) => Promise<boolean>
@@ -31,7 +31,7 @@ export function AppointmentsProvider({ children }: { children: ReactNode }) {
 }
 
 const empty: AppointmentsContextType = {
-  appointments: [], clients: [],
+  cloudSources: [], appointments: [], clients: [],
   addAppointment: async () => false, updateAppointment: async () => false, deleteAppointment: async () => false,
   addClient: async () => undefined, updateClient: async () => false, deleteClient: async () => false,
   getAppointmentsByDate: () => [], getUpcomingAppointments: () => [], getTodayAppointments: () => [],
@@ -72,9 +72,9 @@ function AccountAppointments({ owner, children }: { owner: string; children: Rea
   }
 
   return (
-    <WorkspaceStatus sources={[appointmentRows, clientRows]}>
     <AppointmentsContext.Provider
       value={{
+        cloudSources: [appointmentRows, clientRows],
         appointments,
         clients,
         addAppointment,
@@ -90,7 +90,6 @@ function AccountAppointments({ owner, children }: { owner: string; children: Rea
     >
       {children}
     </AppointmentsContext.Provider>
-    </WorkspaceStatus>
   )
 }
 

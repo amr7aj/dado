@@ -5,7 +5,7 @@ import { getSupabase } from "./supabase"
 
 type Row = { id: string }
 type Table = "dado_clients" | "dado_appointments" | "dado_cases" | "dado_tasks" | "dado_profiles"
-type StoredRow = { id: string; payload: Record<string, unknown> }
+type StoredRow = { id: string; revision: number; payload: Record<string, unknown> }
 const pageSize = 250
 
 export function useCloudRows<T extends Row>(table: Table, owner: string) {
@@ -17,6 +17,7 @@ export function useCloudRows<T extends Row>(table: Table, owner: string) {
   const active = useRef(true)
   const queue = useRef(Promise.resolve())
   const rows = useRef<T[]>([])
+  const revisions = useRef(new Map<string, number>())
   const replace = useCallback((data: T[]) => {
     rows.current = data
     setItems(data)
@@ -35,15 +36,22 @@ export function useCloudRows<T extends Row>(table: Table, owner: string) {
       const client = getSupabase()
       if (!client) throw new Error("Unavailable")
       const data: T[] = []
+      const versions = new Map<string, number>()
       for (let offset = 0;; offset += pageSize) {
-        const response = await client.from(table).select("id,payload").eq("user_id", owner)
+        const response = await client.from(table).select("id,payload,revision").eq("user_id", owner)
           .order("id").range(offset, offset + pageSize - 1).abortSignal(abort.signal)
         if (response.error) throw response.error
         const batch = response.data as StoredRow[]
-        data.push(...batch.map((row) => ({ ...row.payload, id: row.id }) as T))
+        data.push(...batch.map((row) => {
+          versions.set(row.id, row.revision)
+          return { ...row.payload, id: row.id } as T
+        }))
         if (batch.length < pageSize) break
       }
-      if (!abort.signal.aborted) replace(data)
+      if (!abort.signal.aborted) {
+        revisions.current = versions
+        replace(data)
+      }
     }
     read().catch(() => {
       if (!abort.signal.aborted) setLoadError(true)
@@ -62,31 +70,38 @@ export function useCloudRows<T extends Row>(table: Table, owner: string) {
     return run
   }
 
-  async function save(item: T, insert: boolean, match?: T) {
+  async function save(item: T, insert: boolean) {
     const client = getSupabase()
     if (!client || !active.current) return false
     const { id, ...payload } = item
     const response = insert
-      ? await client.from(table).insert({ id, user_id: owner, payload }).select("id").single()
+      ? await client.from(table).insert({ id, user_id: owner, payload }).select("id,revision").single()
       : await client.from(table).update({ payload }).eq("user_id", owner).eq("id", id)
-        .filter("payload", "eq", JSON.stringify(match ? (({ id, ...rest }) => rest)(match) : {}))
-        .select("id").single()
+        .eq("revision", revisions.current.get(id) ?? 0)
+        .select("id,revision").single()
     if (response.error || !response.data) return false
-    if (active.current) replace(insert ? [...rows.current, item] : rows.current.map((row) => row.id === id ? item : row))
+    if (active.current) {
+      revisions.current.set(id, response.data.revision as number)
+      replace(insert ? [...rows.current, item] : rows.current.map((row) => row.id === id ? item : row))
+    }
     return true
   }
 
   const insert = (item: T) => schedule(() => save(item, true))
   const patch = (id: string, data: Partial<T>) => schedule(async () => {
     const previous = rows.current.find((item) => item.id === id)
-    return previous ? save({ ...previous, ...data, id }, false, previous) : false
+    return previous ? save({ ...previous, ...data, id }, false) : false
   })
   const remove = (id: string) => schedule(async () => {
     const client = getSupabase()
     if (!client || !active.current) return false
-    const { data, error } = await client.from(table).delete().eq("user_id", owner).eq("id", id).select("id").single()
+    const { data, error } = await client.from(table).delete().eq("user_id", owner).eq("id", id)
+      .eq("revision", revisions.current.get(id) ?? 0).select("id").single()
     if (error || !data) return false
-    if (active.current) replace(rows.current.filter((item) => item.id !== id))
+    if (active.current) {
+      revisions.current.delete(id)
+      replace(rows.current.filter((item) => item.id !== id))
+    }
     return true
   })
   return { items, loading, loadError, writeError, reload: () => {

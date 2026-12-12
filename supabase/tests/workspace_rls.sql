@@ -18,6 +18,7 @@ update public.dado_clients set payload = payload || '{"name":"اسم معدّل"
 do $$
 begin
   if (select count(*) from public.dado_appointments) <> 1 then raise exception 'Owner cannot see their appointment'; end if;
+  if (select revision from public.dado_clients limit 1) <> 2 then raise exception 'Revision not maintained'; end if;
   if (select payload->>'name' from public.dado_clients limit 1) <> 'اسم معدّل' then raise exception 'Owner update failed'; end if;
 end $$;
 

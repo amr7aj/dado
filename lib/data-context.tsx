@@ -3,6 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react"
 import type { Case, Task, LawyerProfile } from "./types"
 import { useAuth } from "./auth-context"
+import { useAppointments } from "./appointments-context"
 import { useCloudRows } from "./cloud-rows"
 import { WorkspaceStatus } from "./workspace-status"
 
@@ -33,13 +34,14 @@ export function DataProvider({ children }: { children: ReactNode }) {
 }
 
 function AccountData({ owner, name, children }: { owner: string; name: string; children: ReactNode }) {
+  const { cloudSources } = useAppointments()
   const caseRows = useCloudRows<Case>("dado_cases", owner)
   const taskRows = useCloudRows<Task>("dado_tasks", owner)
   const profileRows = useCloudRows<LawyerProfile>("dado_profiles", owner)
   const profile = profileRows.items[0] ?? null
 
   return (
-    <WorkspaceStatus sources={[caseRows, taskRows, profileRows]}>
+    <WorkspaceStatus sources={[...cloudSources, caseRows, taskRows, profileRows]}>
       <DataContext.Provider value={{
         cases: caseRows.items,
         tasks: taskRows.items,
