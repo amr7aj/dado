@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
-import { LogOut, User } from "lucide-react"
+import { ChevronDown, LogOut, User } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,14 +29,14 @@ export function DashboardHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-20 border-b bg-card">
-      <div className="mx-auto flex min-h-16 max-w-[87rem] items-center justify-between gap-2 ps-16 pe-3 py-2 lg:px-7 xl:px-9">
+    <header className="sticky top-0 z-20 border-b bg-card/97 shadow-[0_1px_0_#103e3010]">
+      <div className="mx-auto flex min-h-16 max-w-[87rem] items-center justify-between gap-2 ps-16 pe-3 py-2.5 lg:px-7 xl:px-9">
         <div className="flex min-w-0 items-center gap-2.5">
           <MahdarMark className="size-8 shrink-0 lg:hidden" />
           <div className="min-w-0">
-          <p className="truncate text-sm font-bold text-primary sm:text-base">مَحضر <span className="hidden text-muted-foreground sm:inline">/ مساحة المكتب</span></p>
+          <p className="truncate text-base font-bold text-primary sm:text-lg">مَحضر <span className="hidden text-muted-foreground sm:inline">· مساحة المكتب</span></p>
           <p className="truncate text-xs text-muted-foreground">
-            {new Date().toLocaleDateString("ar-EG", {
+            {new Date().toLocaleDateString("ar-SY", {
               weekday: "long",
               year: "numeric",
               month: "long",
@@ -51,9 +51,9 @@ export function DashboardHeader() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button aria-label="قائمة الحساب" variant="ghost" className="gap-2 min-h-11 p-1.5 sm:px-2">
-                <Avatar className="w-9 h-9 ring-1 ring-border">
-                  <AvatarFallback className="bg-accent text-accent-foreground font-semibold">
+              <Button aria-label="قائمة الحساب" variant="outline" className="min-h-11 gap-2 border-border bg-card px-1.5 sm:px-2">
+                <Avatar className="size-8 ring-1 ring-border">
+                  <AvatarFallback className="bg-accent font-semibold text-accent-foreground">
                     {user ? getInitials(user.name) : "U"}
                   </AvatarFallback>
                 </Avatar>
@@ -61,6 +61,7 @@ export function DashboardHeader() {
                   <p className="truncate text-sm font-medium">{user?.name}</p>
                   <p className="truncate text-xs text-muted-foreground">{user?.email}</p>
                 </div>
+                <ChevronDown size={15} className="hidden text-muted-foreground sm:block" aria-hidden />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-56">
