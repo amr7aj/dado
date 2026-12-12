@@ -4,7 +4,7 @@ import { parseCalendarDate } from "@/lib/calendar-date"
 import type React from "react"
 
 import { useState } from "react"
-import { Plus, Briefcase, DollarSign, Calendar, Users } from "lucide-react"
+import { Plus, Briefcase, DollarSign, Calendar, Paperclip, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -18,12 +18,15 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useAppointments } from "@/lib/appointments-context"
+import { CaseAttachments } from "@/components/case-attachments"
 import type { Case } from "@/lib/types"
 
 export default function CasesPage() {
   const { cases, addCase, updateCase, deleteCase } = useData()
   const { clients } = useAppointments()
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
+  const [attachmentCase, setAttachmentCase] = useState<Case | null>(null)
+  const [deleteError, setDeleteError] = useState("")
   const [editingCase, setEditingCase] = useState<Case | null>(null)
   const [formData, setFormData] = useState({
     name: "",
@@ -371,14 +374,19 @@ export default function CasesPage() {
                       </div>
                     </div>
 
+                    <Button type="button" variant="outline" className="w-full min-h-11"
+                      onClick={(event) => { event.stopPropagation(); setAttachmentCase(caseItem) }}>
+                      <Paperclip aria-hidden className="size-4" /> المرفقات
+                    </Button>
                     <Button
                       variant="destructive"
                       size="sm"
                       className="w-full"
-                      onClick={(e) => {
+                      onClick={async (e) => {
                         e.stopPropagation()
                         if (confirm("هل أنت متأكد من حذف هذه القضية؟")) {
-                          deleteCase(caseItem.id)
+                          setDeleteError("")
+                          if (!(await deleteCase(caseItem.id))) setDeleteError("تعذّر حذف القضية. تأكد من الاتصال وأزل أي مرفقات أو مهام مرتبطة قبل الحذف.")
                         }
                       }}
                     >
@@ -388,6 +396,10 @@ export default function CasesPage() {
                 </Card>
               ))}
             </div>
+
+            {deleteError && <p role="alert" className="rounded border border-destructive/30 p-3 text-sm text-destructive">{deleteError}</p>}
+            {attachmentCase && <CaseAttachments key={attachmentCase.id} caseId={attachmentCase.id}
+              title={attachmentCase.name} onClose={() => setAttachmentCase(null)} />}
 
             {cases.length === 0 && (
               <Card className="p-12 text-center">
