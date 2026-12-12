@@ -61,13 +61,23 @@ export default function SignupPage() {
       return
     }
 
+    if (new TextEncoder().encode(password).length > 72) {
+      setError("كلمة المرور طويلة جداً. جرّب كلمة أقصر.")
+      setIsLoading(false)
+      return
+    }
+
     const result = await signup(name.trim(), email.trim(), password)
     if (result === "confirm-email") {
       setSubmitted(true)
       setPassword("")
       setConfirmPassword("")
     }
-    if (result === "failed") setError("تعذّر إنشاء الحساب. تأكد من البيانات والاتصال وحاول مجدداً.")
+    if (result === "email-invalid") setError("لم يقبل النظام هذا البريد. أدخل عنوان بريدك الكامل الذي يمكنك فتحه واستلام رسالة التأكيد عليه.")
+    if (result === "email-not-authorized") setError("التسجيل التجريبي متاح حالياً بالبريد الموثّق لصاحب المشروع. استخدم هذا البريد أو تواصل مع المسؤول.")
+    if (result === "rate-limited") setError("حاولت التسجيل عدة مرات. انتظر قليلاً ثم جرّب من جديد.")
+    if (result === "password-invalid") setError("كلمة المرور لا تستوفي الشروط. اختر كلمة جديدة من 8 أحرف على الأقل.")
+    if (result === "failed") setError("تعذّر إنشاء الحساب الآن. حاول لاحقاً.")
 
     setIsLoading(false)
   }
@@ -85,7 +95,7 @@ export default function SignupPage() {
             إنشاء حساب جديد
           </CardTitle>
           <CardDescription className="text-base duration-700 delay-100">
-            انضم إلى نظام إدارة المواعيد القانونية
+            استخدم بريداً تملك الوصول إليه لتأكيد حسابك.
           </CardDescription>
         </CardHeader>
 
@@ -93,7 +103,7 @@ export default function SignupPage() {
           {submitted ? <p role="status" className="rounded border border-border p-3 text-sm">إذا أمكن إنشاء الحساب، سيصلك رابط تأكيد البريد. افتحه لإكمال التسجيل.</p> : <form onSubmit={handleSubmit} className="space-y-4">
             {!checkingSession && !configured && <p role="status" className="rounded border p-3 text-sm">لم يكتمل ربط قاعدة البيانات بعد.</p>}
             {error && (
-              <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 duration-300">
+              <div role="alert" className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 duration-300">
                 <AlertCircle className="w-5 h-5 flex-shrink-0" />
                 <p className="text-sm">{error}</p>
               </div>
@@ -126,7 +136,7 @@ export default function SignupPage() {
                 <Input
                   id="email"
                   type="email"
-                  placeholder="lawyer@gmail.com"
+                  placeholder="name@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value.trim())}
                   className="pr-10 h-11 text-base transition-all duration-300 focus:scale-[1.02]"

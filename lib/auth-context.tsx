@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation"
 import { getSupabase } from "./supabase"
 
 type User = { id: string; name: string; email: string; registeredAt: string }
-type SignupResult = "signed-in" | "confirm-email" | "failed"
+type SignupResult = "signed-in" | "confirm-email" | "email-invalid" | "email-not-authorized" | "rate-limited" | "password-invalid" | "failed"
 type LoginResult = "signed-in" | "confirm-email" | "failed"
 
 interface AuthContextType {
@@ -70,13 +70,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signup = async (name: string, email: string, password: string): Promise<SignupResult> => {
     const client = getSupabase()
-    if (!client || password.length < 8 || !name.trim()) return "failed"
+    if (!client || password.length < 8 || new TextEncoder().encode(password).length > 72 || !name.trim()) return "failed"
     try {
       const { data, error } = await client.auth.signUp({
         email: normalizeEmail(email), password,
         options: { data: { full_name: name.trim() }, emailRedirectTo: window.location.origin },
       })
-      if (error) return "failed"
+      if (error) {
+        if (error.code === "email_address_invalid") return "email-invalid"
+        if (error.code === "email_address_not_authorized") return "email-not-authorized"
+        if (error.code === "over_email_send_rate_limit" || error.code === "over_request_rate_limit") return "rate-limited"
+        if (error.code === "weak_password" || error.code === "validation_failed") return "password-invalid"
+        return "failed"
+      }
       if (!data.session) return "confirm-email"
       router.replace("/dashboard")
       return "signed-in"
@@ -111,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const finishReset = async (password: string) => {
     const client = getSupabase()
-    if (!client || !recovering || password.length < 8) return false
+    if (!client || !recovering || password.length < 8 || new TextEncoder().encode(password).length > 72) return false
     try {
       const { error } = await client.auth.updateUser({ password })
       if (error) return false
