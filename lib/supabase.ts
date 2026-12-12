@@ -1,8 +1,9 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 
 let client: SupabaseClient | undefined
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL
-const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+// Public browser configuration for Dado. Environment variables override it for development.
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://ovvxhyxutajazifizjbg.supabase.co"
+const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_6ZE4SlSoq3qXKCOHwRqsAg_fu0PN1tx"
 
 export function getSupabase(): SupabaseClient | undefined {
   if (typeof window === "undefined" || !url || !key || !key.startsWith("sb_publishable_")) return
