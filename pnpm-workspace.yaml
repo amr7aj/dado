@@ -1,2 +1,6 @@
 allowBuilds:
   "@tailwindcss/oxide": true
+minimumReleaseAgeExclude:
+  - postcss@8.5.35
+overrides:
+  source-map-js: "^1.2.2"
