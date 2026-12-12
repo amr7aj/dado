@@ -19,7 +19,7 @@ export function minorInput(value: number) {
 }
 
 export function moneyText(value: number, currency: Currency) {
-  return `${new Intl.NumberFormat("ar", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value / 100)} ${CURRENCY_LABELS[currency]}`
+  return `${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value / 100)} ${CURRENCY_LABELS[currency]}`
 }
 
 export type Billing = { case_id: string; currency: Currency; fee_minor: number }

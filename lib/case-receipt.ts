@@ -1,3 +1,4 @@
+import { latinDigits } from "@/lib/display-numbers"
 import type { Case, LawyerProfile } from "@/lib/types"
 import { parseCalendarDate } from "@/lib/calendar-date"
 import { moneyText, PAYMENT_LABELS, type Payment } from "./case-money"
@@ -33,8 +34,8 @@ export function openPaymentReceipt(record: Case, payment: Payment, profile: Lawy
   main.append(banner)
   const details = doc.createElement("dl")
   for (const [label,value] of [
-    ["رقم الإيصال",payment.id], ["تاريخ الدفع",parseCalendarDate(payment.paid_on).toLocaleDateString("ar",{dateStyle:"medium"})],
-    ["ملف القضية",record.caseNumber], ["الموكّل",record.clientName],
+    ["رقم الإيصال",latinDigits(payment.id)], ["تاريخ الدفع",parseCalendarDate(payment.paid_on).toLocaleDateString("ar-SY-u-nu-latn",{dateStyle:"medium"})],
+    ["ملف القضية",latinDigits(record.caseNumber)], ["الموكّل",record.clientName],
     ["المبلغ المستلَم",moneyText(payment.amount_minor,payment.currency)], ["طريقة الدفع",PAYMENT_LABELS[payment.method]],
   ]) {
     const row = doc.createElement("div")

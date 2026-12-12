@@ -15,8 +15,8 @@ import { buildReport, formatReportAmount, makeReportPeriod, type ReportKind, typ
 import { makeReportDocx, reportDocxType } from "@/lib/report-docx"
 import { fetchReportReceipts } from "@/lib/report-receipts"
 
-const number = new Intl.NumberFormat("ar-SY")
-const dateLabel = new Intl.DateTimeFormat("ar-SY", { day: "numeric", month: "long", year: "numeric", calendar: "gregory" })
+const number = new Intl.NumberFormat("en-US")
+const dateLabel = new Intl.DateTimeFormat("ar-SY-u-nu-latn", { day: "numeric", month: "long", year: "numeric", calendar: "gregory" })
 const formatDate = (date: string) => dateLabel.format(parseCalendarDate(date))
 type PaymentState = { key: string; receipts: ReportReceipt[] | null; error?: boolean }
 
@@ -86,7 +86,7 @@ export default function ReportsPage() {
                 </fieldset>
                 <div>
                   <label htmlFor="report-anchor" className="mb-2 block text-sm font-semibold">يوم ضمن الفترة</label>
-                  <Input type="date" id="report-anchor" value={anchor} onChange={(event) => setAnchor(event.target.value)} />
+                  <Input type="date" lang="en-US" id="report-anchor" value={anchor} onChange={(event) => setAnchor(event.target.value)} />
                 </div>
               </div>
               <p className="mt-3 text-xs leading-6 text-muted-foreground">الأسبوع من الأحد إلى السبت. الشهر بحسب التقويم الميلادي.</p>

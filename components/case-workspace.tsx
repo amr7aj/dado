@@ -1,5 +1,6 @@
 "use client"
 
+import { latinDigits } from "@/lib/display-numbers"
 import { useEffect, useState } from "react"
 import { CalendarDays, Clock3, Files, FolderOpen, ReceiptText, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -18,7 +19,7 @@ import type { Billing, Payment } from "@/lib/case-money"
 
 export type CaseTab = "overview" | "timeline" | "files" | "payments"
 const panel = "mt-2 min-w-0 data-[state=inactive]:hidden"
-function showDate(date: string) { return parseCalendarDate(date).toLocaleDateString("ar", { dateStyle: "medium" }) }
+function showDate(date: string) { return parseCalendarDate(date).toLocaleDateString("ar-SY-u-nu-latn", { dateStyle: "medium" }) }
 
 export function CaseWorkspace({ record, cases, appointments, tasks, profile, initialTab, onAddDecision, onClose }: {
   record: Case; cases: Case[]; appointments: Appointment[]; tasks: Task[]
@@ -54,7 +55,7 @@ export function CaseWorkspace({ record, cases, appointments, tasks, profile, ini
   return <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
     <DialogContent dir="rtl" showCloseButton={false} className="max-h-[90dvh] w-full min-w-0 overflow-y-auto p-4 sm:max-w-4xl sm:p-6">
       <DialogHeader className="relative min-w-0 border-b pb-3 pe-12 text-start">
-        <p className="text-xs font-medium text-muted-foreground">ملف القضية <bdi>{record.caseNumber}</bdi></p>
+        <p className="text-xs font-medium text-muted-foreground">ملف القضية <bdi>{latinDigits(record.caseNumber)}</bdi></p>
         <DialogTitle className="break-words text-xl">{record.name}</DialogTitle>
         <DialogDescription className="break-words">{record.clientName} · {record.court}</DialogDescription>
         <Button type="button" variant="ghost" size="icon" className="absolute end-0 top-0 size-11" aria-label="إغلاق ملف القضية" onClick={onClose}><X aria-hidden className="size-4" /></Button>
@@ -76,7 +77,7 @@ export function CaseWorkspace({ record, cases, appointments, tasks, profile, ini
             <h3 className="mb-1 flex items-center gap-2 font-semibold"><CalendarDays className="size-4 text-primary" aria-hidden /> مواعيد الأجندة</h3>
             {linked.length ? <ul className="divide-y">
               {[...linked].sort((a,b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time)).map((event) => <li className="flex flex-wrap justify-between gap-1 py-2 text-sm" key={event.id}>
-                <span className="break-words">{event.title}</span><span className="text-muted-foreground">{showDate(event.date)} <bdi>{event.time}</bdi></span>
+                <span className="break-words">{event.title}</span><span className="text-muted-foreground">{showDate(event.date)} <bdi>{latinDigits(event.time ?? "")}</bdi></span>
               </li>)}
             </ul> : <p className="text-sm text-muted-foreground">لا توجد مواعيد مرتبطة بشكل مؤكّد. اربط الموعد بالقضية أو استخدم رقم القضية ذاته مع الموكّل نفسه.</p>}
           </section>
@@ -86,7 +87,7 @@ export function CaseWorkspace({ record, cases, appointments, tasks, profile, ini
           <details className="mb-4 rounded-lg border p-3">
             <summary className="cursor-pointer font-semibold">تسجيل قرار</summary>
             <form onSubmit={saveDecision} className="mt-3 space-y-3">
-              <label className="grid gap-1 text-sm">تاريخ القرار<input className="min-h-11 rounded border bg-background px-2" required type="date" value={decision.date} onChange={e => setDecision({ ...decision, date: e.target.value })} /></label>
+              <label className="grid gap-1 text-sm">تاريخ القرار<input className="min-h-11 rounded border bg-background px-2" required type="date" lang="en-US" value={decision.date} onChange={e => setDecision({ ...decision, date: e.target.value })} /></label>
               <label className="grid gap-1 text-sm">عنوان القرار<input className="min-h-11 rounded border bg-background px-2" required maxLength={150} value={decision.title} onChange={e => setDecision({ ...decision, title: e.target.value })} /></label>
               <label className="grid gap-1 text-sm">ملاحظات القرار<textarea className="min-h-20 rounded border bg-background p-2" maxLength={2000} value={decision.notes} onChange={e => setDecision({ ...decision, notes: e.target.value })} /></label>
               <Button type="submit" disabled={decisionBusy}>حفظ القرار</Button>
@@ -98,7 +99,7 @@ export function CaseWorkspace({ record, cases, appointments, tasks, profile, ini
           {timeline.length ? <ol className="space-y-2 border-s-2 border-primary/25 ps-3">
             {timeline.map((event) => <li key={event.id} className="flex flex-wrap items-start justify-between gap-1 rounded-lg border border-border p-3">
               <div className="min-w-0"><span className="text-xs text-muted-foreground">{event.kind}</span><p className="break-all font-semibold">{event.title}</p>
-                {event.description && <p className="break-words text-xs text-muted-foreground">{event.description}</p>}</div>
+                {event.description && <p className="break-words text-xs text-muted-foreground">{event.kind === "قضية" ? latinDigits(event.description) : event.description}</p>}</div>
               <time className="text-xs text-muted-foreground" dateTime={event.date}>{showDate(event.date)}</time>
             </li>)}
           </ol> : <p className="text-sm text-muted-foreground">لا توجد أحداث مؤرخة بعد.</p>}

@@ -30,7 +30,7 @@ export default function PasswordPage() {
     <h1 className="text-xl font-bold">تعيين كلمة مرور جديدة</h1>
     {!isLoading && !available && <p role="status">افتح رابط الاستعادة الصالح المرسل إلى بريدك أولاً.</p>}
     <form onSubmit={submit} className="space-y-4">
-      <Label htmlFor="value">كلمة مرور جديدة (٨ أحرف على الأقل)</Label>
+      <Label htmlFor="value">كلمة مرور جديدة (8 أحرف على الأقل)</Label>
       <Input required id="value" type="password" autoComplete="new-password" minLength={8} value={value} onChange={(e) => setValue(e.target.value)} />
       <Button disabled={!available || busy} type="submit">حفظ كلمة المرور</Button>
     </form>

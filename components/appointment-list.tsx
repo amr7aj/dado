@@ -1,5 +1,6 @@
 "use client"
 
+import { latinDigits } from "@/lib/display-numbers"
 import Link from "next/link"
 import { useMemo } from "react"
 import { getWhatsAppDraft } from "@/lib/whatsapp-draft"
@@ -36,7 +37,7 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
     const colors = {
       "court-session": "bg-primary/10 text-primary border-primary/20",
       consultation: "bg-secondary/10 text-secondary border-secondary/20",
-      meeting: "bg-blue-500/10 text-blue-600 border-blue-500/20",
+      meeting: "bg-muted/45 text-muted-foreground border-border",
       other: "bg-muted text-muted-foreground border-border",
     }
     return colors[type as keyof typeof colors] || colors.other
@@ -88,7 +89,7 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
                         {getTypeLabel(appointment.type)}
                       </Badge>
                       {appointment.status === "completed" && (
-                        <Badge variant="outline" className="bg-green-500/10 text-green-600 border-green-500/20">
+                        <Badge variant="outline" className="bg-primary/8 text-primary border-primary/22">
                           <CheckCircle className="w-3 h-3 ml-1" />
                           مكتمل
                         </Badge>
@@ -100,7 +101,7 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Clock className="w-4 h-4" />
-                    <span>{!selectedDate && <>{parseCalendarDate(appointment.date).toLocaleDateString("ar-EG")} · </>}<bdi>{appointment.time}</bdi></span>
+                    <span>{!selectedDate && <>{parseCalendarDate(appointment.date).toLocaleDateString("ar-SY-u-nu-latn")} · </>}<bdi>{latinDigits(appointment.time)}</bdi></span>
                   </div>
                   {appointment.location && (
                     <div className="flex items-center gap-2 text-muted-foreground">
@@ -111,7 +112,7 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
                   {appointment.caseNumber && (
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <FileText className="w-4 h-4" />
-                      <span>قضية رقم: {appointment.caseNumber}</span>
+                      <span>قضية رقم: <bdi>{latinDigits(appointment.caseNumber)}</bdi></span>
                       {linkedCase && <Link className="text-primary underline" href={`/dashboard/cases?open=${encodeURIComponent(linkedCase.id)}`}>فتح ملف القضية</Link>}
                     </div>
                   )}
@@ -129,7 +130,7 @@ export function AppointmentList({ appointments, selectedDate }: AppointmentListP
                     </div>
                     <div className="text-sm text-muted-foreground space-y-1">
                       <p>
-                        التاريخ: {appointment.nextAppointment.date} - {appointment.nextAppointment.time}
+                        التاريخ: {parseCalendarDate(appointment.nextAppointment.date).toLocaleDateString("ar-SY-u-nu-latn")} · <bdi>{latinDigits(appointment.nextAppointment.time)}</bdi>
                       </p>
                       {appointment.nextAppointment.description && <p>{appointment.nextAppointment.description}</p>}
                     </div>

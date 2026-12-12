@@ -5,6 +5,7 @@ import type React from "react"
 import { useState, useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { MahdarContour } from "@/components/mahdar-contour"
+import { PasskeySignIn } from "@/components/mahdar-passkeys"
 import { MahdarMark } from "@/components/mahdar-mark"
 import { AuthBackground } from "@/components/auth-background"
 import { Button } from "@/components/ui/button"
@@ -14,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/
 import { Mail, Lock, AlertCircle, Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
+import styles from "@/components/mahdar-opening.module.css"
 
 export default function LoginPage() {
   const [email, setEmail] = useState("")
@@ -21,6 +23,8 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState("")
   const [isLoading, setIsLoading] = useState(false)
+  const [passkeyPending, setPasskeyPending] = useState(false)
+  const [enteringOffice, setEnteringOffice] = useState(false)
   const { login, user, configured, recovering, isLoading: checkingSession } = useAuth()
   const router = useRouter()
 
@@ -31,10 +35,11 @@ export default function LoginPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (isLoading || passkeyPending || enteringOffice || checkingSession) return
     setError("")
     setIsLoading(true)
 
-    if (!email || !password) {
+    if (!email.trim() || !password) {
       setError("يرجى ملء جميع الحقول")
       setIsLoading(false)
       return
@@ -48,6 +53,10 @@ export default function LoginPage() {
     }
 
     const result = await login(email.trim(), password)
+    if (result === "signed-in") {
+      setEnteringOffice(true)
+      return
+    }
     if (result === "confirm-email") setError("افتح رابط تأكيد البريد قبل تسجيل الدخول.")
     if (result === "failed") setError("تعذّر الدخول. تأكّد من البريد وكلمة المرور والاتصال.")
 
@@ -77,7 +86,7 @@ export default function LoginPage() {
         <CardHeader className="gap-3 text-start">
           <MahdarMark className="mb-1 size-13 lg:hidden" />
           <p className="inline-flex w-fit items-center gap-2 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground"><span className="size-1.5 rounded-full bg-current" aria-hidden /> بوابة المكتب</p>
-          <h1 className="text-[clamp(1.8rem,4.4vw,2.6rem)] font-bold leading-tight text-foreground">الدخول إلى مَحضر</h1>
+          <h1 className="text-(length:--mahdar-headline) font-bold leading-tight text-foreground">الدخول إلى مَحضر</h1>
           <CardDescription className="text-sm leading-6 sm:text-base">
             تابع مواعيد الجلسات والقضايا والمهام من مكان واحد
           </CardDescription>
@@ -85,7 +94,7 @@ export default function LoginPage() {
         </CardHeader>
 
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
+          <form onSubmit={handleSubmit} aria-busy={isLoading || enteringOffice} className={styles.signInForm + " space-y-4 sm:space-y-5"}>
             {!checkingSession && !configured && <p role="status" className="rounded border border-border p-3 text-sm">لم يكتمل ربط قاعدة البيانات بعد.</p>}
             {error && (
               <div role="alert" className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 duration-300">
@@ -133,7 +142,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  aria-label="إظهار أو إخفاء كلمة المرور"
+                  aria-label={showPassword ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}
                   className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground rounded p-1 transition-colors focus-visible:outline-2 focus-visible:outline-ring"
                   disabled={isLoading}
                 >
@@ -145,10 +154,13 @@ export default function LoginPage() {
             <Button
               type="submit"
               size="lg"
-              className="w-full text-base"
-              disabled={isLoading}
+              className={styles.submit + " w-full text-base"}
+              disabled={passkeyPending || isLoading || enteringOffice || checkingSession || !configured}
             >
-              {isLoading ? "جاري تسجيل الدخول..." : "تسجيل الدخول"}
+              <span className={styles.submitStatus}>
+                {(isLoading || enteringOffice) && <span className={styles.spinner} aria-hidden="true" />}
+                {enteringOffice ? "فتح لوحة المكتب…" : isLoading ? "التحقق من بيانات الدخول…" : "تسجيل الدخول"}
+              </span>
             </Button>
 
             <div className="text-center pt-2 duration-500 delay-300">
@@ -163,6 +175,8 @@ export default function LoginPage() {
               </p>
             </div>
           </form>
+          <PasskeySignIn disabled={isLoading || enteringOffice || checkingSession || recovering || !configured} onPendingChange={setPasskeyPending} />
+          <p role="status" className="sr-only">{enteringOffice ? "تم تسجيل الدخول. جارٍ فتح لوحة المكتب." : isLoading ? "جارٍ التحقق من بيانات الدخول." : ""}</p>
           <Link href="/forgot-password" className="mt-4 block text-center text-sm underline">نسيت كلمة المرور؟</Link>
         </CardContent>
       </Card>

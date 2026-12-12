@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { DashboardHeader } from "@/components/dashboard-header"
+import { EmptyState } from "@/components/empty-state"
 import { OfficePageHero } from "@/components/office-page-hero"
 import { useData } from "@/lib/data-context"
 import { Button } from "@/components/ui/button"
@@ -102,22 +103,22 @@ export default function TasksPage() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "completed":
-        return <CheckCircle2 className="h-5 w-5 text-green-500" />
+        return <CheckCircle2 className="h-5 w-5 text-primary" />
       case "in-progress":
-        return <Clock className="h-5 w-5 text-blue-500" />
+        return <Clock className="h-5 w-5 text-muted-foreground" />
       default:
-        return <Circle className="h-5 w-5 text-gray-400" />
+        return <Circle className="h-5 w-5 text-muted-foreground" />
     }
   }
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
       case "high":
-        return "border-r-4 border-r-red-500"
+        return "border-e-2 border-e-destructive"
       case "medium":
-        return "border-r-4 border-r-yellow-500"
+        return "border-e-2 border-e-secondary"
       default:
-        return "border-r-4 border-r-green-500"
+        return "border-e-2 border-e-primary"
     }
   }
 
@@ -175,7 +176,7 @@ export default function TasksPage() {
                       <div>
                         <Label>تاريخ الاستحقاق</Label>
                         <Input
-                          type="date"
+                          type="date" lang="en-US"
                           value={formData.dueDate}
                           onChange={(e) => setFormData({ ...formData, dueDate: e.target.value })}
                           required
@@ -251,20 +252,20 @@ export default function TasksPage() {
             </OfficePageHero>
 
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-              <Card className="p-4 bg-sky-500/7 border-sky-600/25">
-                <div className="text-2xl font-bold text-blue-600">{stats.total}</div>
+              <Card className="p-4 bg-muted/45 border-border">
+                <div className="text-2xl font-bold text-muted-foreground">{stats.total}</div>
                 <div className="text-sm text-muted-foreground">إجمالي المهام</div>
               </Card>
-              <Card className="p-4 bg-amber-500/8 border-amber-600/25">
-                <div className="text-2xl font-bold text-yellow-600">{stats.pending}</div>
+              <Card className="p-4 bg-secondary/12 border-secondary/35">
+                <div className="text-2xl font-bold text-secondary">{stats.pending}</div>
                 <div className="text-sm text-muted-foreground">قيد الانتظار</div>
               </Card>
-              <Card className="p-4 bg-violet-500/7 border-violet-600/25">
-                <div className="text-2xl font-bold text-purple-600">{stats.inProgress}</div>
+              <Card className="p-4 bg-muted/45 border-border">
+                <div className="text-2xl font-bold text-muted-foreground">{stats.inProgress}</div>
                 <div className="text-sm text-muted-foreground">قيد التنفيذ</div>
               </Card>
-              <Card className="p-4 bg-emerald-500/7 border-emerald-600/25">
-                <div className="text-2xl font-bold text-green-600">{stats.completed}</div>
+              <Card className="p-4 bg-primary/8 border-primary/22">
+                <div className="text-2xl font-bold text-primary">{stats.completed}</div>
                 <div className="text-sm text-muted-foreground">مكتملة</div>
               </Card>
             </div>
@@ -297,9 +298,11 @@ export default function TasksPage() {
 
             <div className="space-y-3">
               {filteredTasks.length === 0 ? (
-                <Card className="p-12 text-center border-primary/20 bg-card">
-                  <p className="text-muted-foreground">لا توجد مهام بعد</p>
-                </Card>
+                <EmptyState
+                  icon={CheckCircle2}
+                  title={tasks.length ? "لا مهام تطابق التصفية" : "لا توجد مهام بعد"}
+                  description={tasks.length ? "جرّب تغيير الحالة أو الأولوية لعرض مهام أخرى." : "أضف مهمة أو موعداً نهائياً لمتابعة ما يحتاجه يوم المكتب."}
+                />
               ) : (
                 filteredTasks.map((task) => (
                   <Card
@@ -313,15 +316,15 @@ export default function TasksPage() {
                           <h3 className="break-words text-lg font-semibold">{task.title}</h3>
                           {task.description && <p className="text-sm text-muted-foreground mt-1">{task.description}</p>}
                           <div className="flex flex-wrap gap-3 mt-2 text-sm text-muted-foreground">
-                            <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-3.5" aria-hidden="true" />{parseCalendarDate(task.dueDate).toLocaleDateString("ar-EG")}</span>
+                            <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-3.5" aria-hidden="true" />{parseCalendarDate(task.dueDate).toLocaleDateString("ar-SY-u-nu-latn")}</span>
                             {task.caseName && <span className="inline-flex min-w-0 items-center gap-1.5"><BriefcaseBusiness className="size-3.5 shrink-0" aria-hidden="true" /><span className="break-words">{task.caseName}</span></span>}
                             <span
                               className={`px-2 py-0.5 rounded ${
                                 task.priority === "high"
-                                  ? "bg-red-100 text-red-700"
+                                  ? "bg-destructive/12 text-destructive"
                                   : task.priority === "medium"
-                                    ? "bg-yellow-100 text-yellow-700"
-                                    : "bg-green-100 text-green-700"
+                                    ? "bg-secondary/12 text-secondary"
+                                    : "bg-primary/8 text-primary"
                               }`}
                             >
                               {task.priority === "high" ? "عالية" : task.priority === "medium" ? "متوسطة" : "منخفضة"}
@@ -334,7 +337,7 @@ export default function TasksPage() {
                           <Edit className="h-4 w-4" />
                         </Button>}
                         <Button variant="ghost" size="icon" aria-label="حذف المهمة" onClick={() => { if (window.confirm("حذف المهمة؟ لا يمكن التراجع.")) deleteTask(task.id) }}>
-                          <Trash2 className="h-4 w-4 text-red-500" />
+                          <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </div>
                     </div>

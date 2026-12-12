@@ -10,8 +10,8 @@ import { OfficePageHero } from "@/components/office-page-hero"
 import { NotificationCard } from "@/components/notification-card"
 import { useAppointments } from "@/lib/appointments-context"
 import { generateNotifications } from "@/lib/notifications"
-import { Bell, CheckCircle } from "lucide-react"
-import { Card, CardContent } from "@/components/ui/card"
+import { Bell } from "lucide-react"
+import { EmptyState } from "@/components/empty-state"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 export default function NotificationsPage() {
@@ -56,13 +56,7 @@ export default function NotificationsPage() {
             <OfficePageHero title="التنبيهات" eyebrow="مواعيد تستدعي انتباهك" description="راجع المواعيد الفائتة واليوم والأيام المقبلة." icon={Bell} tone="rose" />
 
             {allNotifications.length === 0 ? (
-              <Card className="border-primary/20 bg-card">
-                <CardContent className="p-12 text-center">
-                  <CheckCircle className="w-16 h-16 text-green-500 mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-foreground mb-2">لا توجد تنبيهات</h3>
-                  <p className="text-muted-foreground">لا توجد مواعيد تستدعي التنبيه الآن.</p>
-                </CardContent>
-              </Card>
+              <EmptyState icon={Bell} title="لا توجد تنبيهات" description="لا توجد مواعيد تستدعي التنبيه الآن. تظهر التنبيهات هنا عند اقتراب الجلسات والمواعيد." />
             ) : (
               <Tabs defaultValue="all" className="space-y-6">
                 <TabsList className="h-auto max-w-full flex-wrap justify-start gap-1 bg-card border border-border">
@@ -71,7 +65,7 @@ export default function NotificationsPage() {
                     الكل ({allNotifications.length})
                   </TabsTrigger>
                   {overdueNotifications.length > 0 && (
-                    <TabsTrigger value="overdue" className="gap-2 text-red-600">
+                    <TabsTrigger value="overdue" className="gap-2 text-destructive">
                       فائت ({overdueNotifications.length})
                     </TabsTrigger>
                   )}

@@ -1,5 +1,6 @@
 "use client"
 
+import { latinDigits } from "@/lib/display-numbers"
 import { dateKey } from "@/lib/calendar-date"
 import type { Client } from "@/lib/types"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -59,7 +60,7 @@ export function ClientDetailsDialog({ open, onOpenChange, client }: ClientDetail
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                     <div className="flex items-center gap-2 text-muted-foreground">
                       <Phone className="w-4 h-4" />
-                      <span>{client.phone}</span>
+                      <bdi>{latinDigits(client.phone)}</bdi>
                     </div>
 
                     {client.email && (
@@ -72,7 +73,7 @@ export function ClientDetailsDialog({ open, onOpenChange, client }: ClientDetail
                     {client.caseNumber && (
                       <div className="flex items-center gap-2 text-muted-foreground">
                         <FileText className="w-4 h-4" />
-                        <span>قضية رقم: {client.caseNumber}</span>
+                        <span>قضية رقم: <bdi>{latinDigits(client.caseNumber)}</bdi></span>
                       </div>
                     )}
 
@@ -108,7 +109,7 @@ export function ClientDetailsDialog({ open, onOpenChange, client }: ClientDetail
             </Card>
             <Card className="border-primary/20 bg-card/90">
               <CardContent className="p-4 text-center">
-                <p className="text-2xl font-bold text-green-600">{completedAppointments.length}</p>
+                <p className="text-2xl font-bold text-primary">{completedAppointments.length}</p>
                 <p className="text-sm text-muted-foreground">مواعيد مكتملة</p>
               </CardContent>
             </Card>

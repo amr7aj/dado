@@ -1,5 +1,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
 
+export const passkeysEnabled = process.env.NEXT_PUBLIC_MAHDAR_PASSKEYS_ENABLED === "true"
+
 let client: SupabaseClient | undefined
 // Public browser configuration for Dado. Environment variables override it for development.
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://ovvxhyxutajazifizjbg.supabase.co"

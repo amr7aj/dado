@@ -1,5 +1,6 @@
 "use client"
 
+import { latinDigits } from "@/lib/display-numbers"
 import type React from "react"
 import { useState, useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
@@ -235,7 +236,7 @@ export default function ProfilePage() {
                           <Phone className="h-5 w-5 text-muted-foreground mt-0.5" />
                           <div>
                             <div className="text-sm text-muted-foreground">رقم الهاتف</div>
-                            <div className="font-medium">{formData.phone}</div>
+                            <div className="font-medium"><bdi>{latinDigits(formData.phone)}</bdi></div>
                           </div>
                         </div>
                       )}

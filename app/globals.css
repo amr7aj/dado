@@ -13,6 +13,13 @@
 }
 
 :root {
+  --mahdar-control-size: 3rem;
+  --mahdar-unit: .5rem;
+  --mahdar-radius: .75rem;
+  --mahdar-rule: 1px;
+  --mahdar-headline: clamp(1.75rem, 3.2vw, 2.125rem);
+  --mahdar-gold: #ddbf87;
+  color-scheme: light;
   --background: #f7f4ed;
   --foreground: #102420;
   --card: #fffdf8;
@@ -37,7 +44,7 @@
   --chart-3: #376987;
   --chart-4: #96557b;
   --chart-5: #778d50;
-  --radius: 0.875rem;
+  --radius: var(--mahdar-radius);
   --sidebar: #082e29;
   --sidebar-foreground: #f5f2e8;
   --sidebar-primary: #f0d7a1;
@@ -48,39 +55,40 @@
   --sidebar-ring: #e6c888;
 }
 
-.dark {
-  --background: #0b1c19;
-  --foreground: #edf4e9;
-  --card: #152c25;
-  --card-foreground: #edf4e9;
-  --popover: #18322a;
-  --popover-foreground: #edf4e9;
-  --primary: #80e5bc;
-  --primary-foreground: #0a2b20;
-  --secondary: #ebc279;
-  --secondary-foreground: #322312;
-  --muted: #21392f;
-  --muted-foreground: #b9ccbe;
-  --accent: #275140;
-  --accent-foreground: #daf8e6;
-  --destructive: #ff9ba5;
-  --destructive-foreground: #411819;
-  --border: #34554a;
-  --input: #578173;
-  --ring: #78deb3;
-  --chart-1: #4be0ad;
-  --chart-2: #eac17d;
-  --chart-3: #9bccf2;
-  --chart-4: #e2a8c7;
-  --chart-5: #b7d27a;
-  --sidebar: #082e29;
-  --sidebar-foreground: #f5f2e8;
-  --sidebar-primary: #f0d7a1;
-  --sidebar-primary-foreground: #082e29;
-  --sidebar-accent: #0b6955;
-  --sidebar-accent-foreground: #fffaf0;
-  --sidebar-border: #296154;
-  --sidebar-ring: #e6c888;
+:root:not(.light) {
+  --background: #071d16;
+  --foreground: #edf3ea;
+  --card: #0d2b21;
+  --card-foreground: #edf3ea;
+  --popover: #123327;
+  --popover-foreground: #edf3ea;
+  --primary: #9ce4ba;
+  --primary-foreground: #092619;
+  --secondary: #ddbf87;
+  --secondary-foreground: #281e0e;
+  --muted: #17392b;
+  --muted-foreground: #b9cbbf;
+  --accent: #214d3a;
+  --accent-foreground: #e0f7e8;
+  --destructive: #ffa2a9;
+  --destructive-foreground: #401a1b;
+  --border: #365a46;
+  --input: #5c8368;
+  --ring: #a0dfad;
+  --chart-1: #9ce4ba;
+  --chart-2: #ddbf87;
+  --chart-3: #7bb795;
+  --chart-4: #658d78;
+  --chart-5: #a4cdb0;
+  --sidebar: #09231a;
+  --sidebar-foreground: #f2f3e9;
+  --sidebar-primary: #ddbf87;
+  --sidebar-primary-foreground: #09231a;
+  --sidebar-accent: #255944;
+  --sidebar-accent-foreground: #f4fcf6;
+  --sidebar-border: #365a46;
+  --sidebar-ring: #ddbf87;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -109,10 +117,12 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-xs: var(--mahdar-radius);
+  --radius-sm: var(--mahdar-radius);
+  --radius-md: var(--mahdar-radius);
+  --radius-lg: var(--mahdar-radius);
+  --radius-xl: var(--mahdar-radius);
+  --radius-2xl: var(--mahdar-radius);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -133,16 +143,16 @@
 }
 
 @layer components {
-  .mahdar-nav { color: #f5f2e8; background: #122f27; }
+  .mahdar-nav { color: var(--sidebar-foreground); background: var(--sidebar); }
   .mahdar-cover {
     isolation: isolate;
     color: #fff9eb;
-    background: #122f27;
-    border-color: #3c594c;
+    background: #103126;
+    border-color: #41624d;
   }
 
   .mahdar-paper {
-    box-shadow: 0 1px 2px rgb(9 47 37 / .05), 0 10px 24px -24px rgb(9 47 37 / .42);
+    box-shadow: 0 2px 6px rgb(0 20 12 / .09);
   }
 
   .mahdar-date {
@@ -170,11 +180,11 @@
   .mahdar-install-workspace { bottom: calc(4.7rem + env(safe-area-inset-bottom, 0px)); }
 
   .mahdar-auth-paper {
-    box-shadow: 0 16px 70px -48px rgb(7 51 43 / .55);
+    box-shadow: 0 4px 16px rgb(0 20 12 / .12);
   }
 
   .mahdar-cover .mahdar-contour { display: none; }
-  .mahdar-metric { border-inline-start: 2px solid #9a7837; }
+  .mahdar-metric { border-inline-start: var(--mahdar-rule) solid var(--mahdar-gold); }
   .mahdar-metric-icon { color: var(--primary); background: transparent; }
 
 }
@@ -183,7 +193,10 @@
   body {
     font-family: system-ui, "Segoe UI", Tahoma, Arial, sans-serif;
     min-width: 0;
+    font-size: 1rem;
+    line-height: 1.65;
   }
+  h1 { font-size: var(--mahdar-headline); line-height: 1.25; }
   ::selection {
     color: var(--primary-foreground);
     background-color: var(--primary);
@@ -208,4 +221,20 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+
+/* Shared dimensions stay consistent even when a screen supplies older utility classes. */
+:where([data-slot="button"], [data-slot="input"], [data-slot="select-trigger"], [data-slot="tabs-trigger"]) {
+  min-block-size: var(--mahdar-control-size);
+  border-radius: var(--mahdar-radius);
+}
+
+:where([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="select-item"]) {
+  font-size: 1rem;
+}
+
+:where([data-slot="card"], [data-slot="dialog-content"], [data-slot="select-content"], [data-slot="textarea"]) {
+  border-radius: var(--mahdar-radius);
+  border-width: var(--mahdar-rule);
 }

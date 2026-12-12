@@ -14,23 +14,32 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
+const themeStorageKey = "lawyer-agenda-theme"
+
+function applyTheme(theme: Theme) {
+  const root = document.documentElement
+  root.classList.toggle("dark", theme === "dark")
+  root.classList.toggle("light", theme === "light")
+}
+
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>("light")
+  const [theme, setThemeState] = useState<Theme>("dark")
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
+    let initial: Theme = "dark"
+    try {
+      if (localStorage.getItem(themeStorageKey) === "light") initial = "light"
+    } catch { /* use the default if storage is unavailable */ }
+    applyTheme(initial)
+    setThemeState(initial)
     setMounted(true)
-    const savedTheme = localStorage.getItem("lawyer-agenda-theme") as Theme
-    if (savedTheme) {
-      setThemeState(savedTheme)
-      document.documentElement.classList.toggle("dark", savedTheme === "dark")
-    }
   }, [])
 
   const setTheme = (newTheme: Theme) => {
     setThemeState(newTheme)
-    localStorage.setItem("lawyer-agenda-theme", newTheme)
-    document.documentElement.classList.toggle("dark", newTheme === "dark")
+    applyTheme(newTheme)
+    try { localStorage.setItem(themeStorageKey, newTheme) } catch { /* theme still works */ }
   }
 
   const toggleTheme = () => {

@@ -1,5 +1,7 @@
 "use client"
 
+import { confirmSave } from "@/lib/save-feedback"
+
 import { useRef, useState, type FormEvent } from "react"
 import { Printer, ReceiptText } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -45,6 +47,7 @@ export function CasePayments({ record, profile, data, onChange }: {
     void run("حفظ الأتعاب…", async () => {
       const current = await storeCaseBilling({case_id:record.id,currency,fee_minor:fee},!!data.billing)
       onChange({...data,billing:current}); setFees(minorInput(current.fee_minor))
+      confirmSave("حُفظت الأتعاب", data.billing ? "edit" : "create")
     })
   }
 
@@ -65,6 +68,7 @@ export function CasePayments({ record, profile, data, onChange }: {
     const receipt = {id:pendingRequest.current.id,...details}
     void run("تسجيل الدفعة…", async () => {
       const row = await storeCasePayment(receipt)
+      confirmSave("سُجّلت الدفعة", "create")
       onChange({...data,payments:[row,...data.payments.filter((entry) => entry.id !== row.id)]})
       pendingRequest.current = null; setAmount(""); setNote("")
     })
@@ -98,7 +102,7 @@ export function CasePayments({ record, profile, data, onChange }: {
         <Input dir="ltr" inputMode="decimal" className="min-h-11" value={amount} onChange={(e) => setAmount(e.target.value)} required />
       </label>
       <label className="space-y-1 text-sm">تاريخ الدفع
-        <Input type="date" className="min-h-11" value={date} onChange={(e) => setDate(e.target.value)} max={dateKey()} required />
+        <Input type="date" lang="en-US" className="min-h-11" value={date} onChange={(e) => setDate(e.target.value)} max={dateKey()} required />
       </label>
       <label className="space-y-1 text-sm">طريقة الدفع
         <select className={field} value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
@@ -116,7 +120,7 @@ export function CasePayments({ record, profile, data, onChange }: {
       {[...data.payments].sort((a,b) => b.paid_on.localeCompare(a.paid_on) || b.created_at.localeCompare(a.created_at)).map((p) => <li key={p.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
         <div className="min-w-0">
           <p className="font-semibold">{moneyText(p.amount_minor,p.currency)}</p>
-          <p className="text-xs text-muted-foreground">{parseCalendarDate(p.paid_on).toLocaleDateString("ar")} · {PAYMENT_LABELS[p.method]}</p>
+          <p className="text-xs text-muted-foreground">{parseCalendarDate(p.paid_on).toLocaleDateString("ar-SY-u-nu-latn")} · {PAYMENT_LABELS[p.method]}</p>
           {p.note && <p className="break-words text-xs">{p.note}</p>}
         </div>
         <Button type="button" className="min-h-11" variant="outline" aria-label="فتح إيصال الدفعة"

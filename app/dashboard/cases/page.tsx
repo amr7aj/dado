@@ -1,10 +1,15 @@
 "use client"
 
+import { latinDigits } from "@/lib/display-numbers"
 import { parseCalendarDate } from "@/lib/calendar-date"
 import type React from "react"
 
-import { useEffect, useState } from "react"
-import { useSearchParams } from "next/navigation"
+import { useEffect, useMemo, useState } from "react"
+import { useRouter, useSearchParams } from "next/navigation"
+import { WorkspaceFilters } from "@/components/workspace-filters"
+import { useAuth } from "@/lib/auth-context"
+import { clientOptions, countDeskFilters, courtOptions, emptyDeskFilters, filterCases, type DeskFilters } from "@/lib/workspace-filters"
+import { useWorkspaceFilters } from "@/lib/use-workspace-filters"
 import { useRecordFocus } from "@/lib/use-record-focus"
 import { Plus, Briefcase, Calendar, FolderOpen, Paperclip, Pencil, Trash2, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -27,8 +32,38 @@ import type { Case } from "@/lib/types"
 export default function CasesPage() {
   const { cases, tasks, profile, addCase, updateCase, deleteCase } = useData()
   const { clients, appointments } = useAppointments()
-  const focusId = useSearchParams().get("focus")
-  useRecordFocus(focusId, cases.some((row) => row.id === focusId))
+
+  const { user } = useAuth()
+  const { filters, setFilters } = useWorkspaceFilters(user?.id, "cases")
+  const [query, setQuery] = useState("")
+  const [dismissedFocus, setDismissedFocus] = useState<string | null>(null)
+  const router = useRouter()
+  const searchParams = useSearchParams()
+  const focusId = searchParams.get("focus")
+  const focused = !!focusId && dismissedFocus !== focusId && cases.some((row) => row.id === focusId)
+  const shownFilters = focused ? emptyDeskFilters : filters
+  const shownQuery = focused ? "" : query
+  const visibleCases = useMemo(() => filterCases(cases, shownFilters, shownQuery), [cases, shownFilters, shownQuery])
+  const optionCourts = useMemo(() => courtOptions(cases), [cases])
+  const optionClients = useMemo(() => clientOptions(clients), [clients])
+  const hasFilters = !!shownQuery.trim() || countDeskFilters(shownFilters) > 0
+  useRecordFocus(focused ? focusId : null, visibleCases.some((row) => row.id === focusId))
+  function dismissFocus() {
+    if (!focusId || dismissedFocus === focusId) return
+    setDismissedFocus(focusId)
+    const next = new URLSearchParams(searchParams.toString())
+    next.delete("focus")
+    router.replace(`/dashboard/cases${next.size ? `?${next}` : ""}`, { scroll: false })
+  }
+  useEffect(() => { if (!focusId) setDismissedFocus(null) }, [focusId])
+  function applyFilters(value: DeskFilters) {
+    dismissFocus()
+    setFilters(value)
+  }
+  function clearFilters() {
+    setQuery("")
+    applyFilters(emptyDeskFilters)
+  }
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
   const [workspace, setWorkspace] = useState<{ id: string; tab: CaseTab } | null>(null)
   const openId = useSearchParams().get("open")
@@ -111,13 +146,13 @@ export default function CasesPage() {
   const getStatusColor = (status: Case["status"]) => {
     switch (status) {
       case "نشطة":
-        return "bg-green-500/10 text-green-500 border-green-500/20"
+        return "bg-primary/8 text-primary border-primary/22"
       case "معلقة":
-        return "bg-yellow-500/10 text-yellow-500 border-yellow-500/20"
+        return "bg-secondary/12 text-secondary border-secondary/35"
       case "مغلقة":
-        return "bg-gray-500/10 text-gray-500 border-gray-500/20"
+        return "bg-muted/45 text-muted-foreground border-border"
       case "مؤجلة":
-        return "bg-blue-500/10 text-blue-500 border-blue-500/20"
+        return "bg-muted/45 text-muted-foreground border-border"
     }
   }
 
@@ -241,7 +276,7 @@ export default function CasesPage() {
                       <div className="space-y-2">
                         <Label>تاريخ الجلسة القادمة</Label>
                         <Input
-                          type="date"
+                          type="date" lang="en-US"
                           value={formData.nextSessionDate}
                           onChange={(e) => setFormData({ ...formData, nextSessionDate: e.target.value })}
                         />
@@ -249,7 +284,7 @@ export default function CasesPage() {
                       <div className="space-y-2">
                         <Label>وقت الجلسة</Label>
                         <Input
-                          type="time"
+                          type="time" lang="en-US"
                           value={formData.nextSessionTime}
                           onChange={(e) => setFormData({ ...formData, nextSessionTime: e.target.value })}
                         />
@@ -277,39 +312,50 @@ export default function CasesPage() {
             </OfficePageHero>
 
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
-              <Card className="p-6 bg-emerald-500/7 border-emerald-600/25">
+              <Card className="p-6 bg-primary/8 border-primary/22">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">القضايا النشطة</p>
-                    <p className="text-xl font-bold sm:text-3xl text-green-600">{activeCases}</p>
+                    <p className="text-xl font-bold sm:text-3xl text-primary">{activeCases}</p>
                   </div>
-                  <Briefcase className="hidden size-10 sm:block text-green-500/50" />
+                  <Briefcase className="hidden size-10 sm:block text-primary" />
                 </div>
               </Card>
 
-              <Card className="p-6 bg-sky-500/7 border-sky-600/25">
+              <Card className="p-6 bg-muted/45 border-border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">إجمالي القضايا</p>
-                    <p className="text-xl font-bold sm:text-3xl text-blue-600">{cases.length}</p>
+                    <p className="text-xl font-bold sm:text-3xl text-muted-foreground">{cases.length}</p>
                   </div>
                   <FolderOpen className="hidden size-10 sm:block text-primary/65" />
                 </div>
               </Card>
 
-              <Card className="p-6 bg-violet-500/7 border-violet-600/25">
+              <Card className="p-6 bg-muted/45 border-border">
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-muted-foreground mb-1">قضايا لها جلسة محددة</p>
-                    <p className="text-xl font-bold sm:text-3xl text-purple-600">{scheduledCases}</p>
+                    <p className="text-xl font-bold sm:text-3xl text-muted-foreground">{scheduledCases}</p>
                   </div>
                   <Calendar className="hidden size-10 sm:block text-primary/65" />
                 </div>
               </Card>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {cases.map((caseItem) => (
+
+            <section aria-label="تصفية سجل القضايا" className="min-w-0 space-y-3 rounded-xl border bg-card p-3 sm:p-4">
+              <Input aria-label="بحث في القضايا" placeholder="اسم القضية أو رقم الملف أو الموكّل…" value={shownQuery}
+                onChange={(event) => { dismissFocus(); setQuery(event.target.value) }} />
+              {focused && <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><span>عرض القضية من نتيجة البحث.</span><Button variant="link" className="h-auto p-0" onClick={() => dismissFocus()}>العودة للتصفية المحفوظة</Button></div>}
+              <WorkspaceFilters scope="cases" filters={shownFilters} onChange={applyFilters} courts={optionCourts} clients={optionClients} />
+              <div className="flex flex-wrap items-center gap-2">
+                <p aria-live="polite" className="text-sm text-muted-foreground">عدد النتائج: {visibleCases.length}</p>
+                {hasFilters && <Button variant="link" size="sm" onClick={clearFilters}>مسح التصفية</Button>}
+              </div>
+            </section>
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {visibleCases.map((caseItem) => (
                 <Card
                   key={caseItem.id}
                   id={`record-${caseItem.id}`}
@@ -320,7 +366,7 @@ export default function CasesPage() {
                     <div className="flex items-start justify-between">
                       <div className="min-w-0 flex-1">
                         <h3 className="mb-1 break-words text-lg font-bold">{caseItem.name}</h3>
-                        <p className="text-sm text-muted-foreground">رقم الملف: <bdi>{caseItem.caseNumber}</bdi></p>
+                        <p className="text-sm text-muted-foreground">رقم الملف: <bdi>{latinDigits(caseItem.caseNumber)}</bdi></p>
                       </div>
                       <Badge className={getStatusColor(caseItem.status)}>{caseItem.status}</Badge>
                     </div>
@@ -338,7 +384,7 @@ export default function CasesPage() {
                         <div className="flex items-center gap-2">
                           <Calendar className="w-4 h-4 text-muted-foreground" />
                           <span>
-                            {parseCalendarDate(caseItem.nextSessionDate).toLocaleDateString("ar-EG")}
+                            {parseCalendarDate(caseItem.nextSessionDate).toLocaleDateString("ar-SY-u-nu-latn")}
                             {caseItem.nextSessionTime && ` - ${caseItem.nextSessionTime}`}
                           </span>
                         </div>
@@ -384,6 +430,10 @@ export default function CasesPage() {
               cases={cases} appointments={appointments} tasks={tasks} profile={profile}
               initialTab={workspace.tab} onAddDecision={entry => updateCase(workspaceCase.id, { decisions: [...(workspaceCase.decisions ?? []), entry] })} onClose={() => setWorkspace(null)} />}
 
+            {!visibleCases.length && !!cases.length && <Card className="space-y-3 p-6 text-center">
+              <p>ما في قضايا بتطابق البحث والتصفية.</p>
+              <Button variant="outline" onClick={clearFilters}>مسح التصفية</Button>
+            </Card>}
             {cases.length === 0 && (
               <Card className="p-12 text-center">
                 <Briefcase className="w-16 h-16 mx-auto text-muted-foreground mb-4" />

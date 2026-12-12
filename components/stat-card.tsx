@@ -27,7 +27,7 @@ export function StatCard({ title, value, icon: Icon, description, trend }: StatC
             </p>
             {description && <p className="text-xs text-muted-foreground leading-relaxed">{description}</p>}
             {trend && (
-              <p className={`text-xs font-medium ${trend.isPositive ? "text-green-600" : "text-red-600"}`}>
+              <p className={`text-xs font-medium ${trend.isPositive ? "text-primary" : "text-destructive"}`}>
                 {trend.value}
               </p>
             )}

@@ -1,5 +1,6 @@
 "use client"
 
+import { latinDigits } from "@/lib/display-numbers"
 import { useState, useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { useRecordFocus } from "@/lib/use-record-focus"
@@ -16,6 +17,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Plus, Search, Users } from "lucide-react"
 import type { Client } from "@/lib/types"
+import { EmptyState } from "@/components/empty-state"
 import { Card, CardContent } from "@/components/ui/card"
 
 export default function ClientsPage() {
@@ -72,12 +74,13 @@ export default function ClientsPage() {
     setIsFormOpen(true)
   }
 
+  const identifierQuery = latinDigits(searchQuery)
   const filteredClients = clients.filter(
     (client) =>
       client.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      client.phone.includes(searchQuery) ||
+      latinDigits(client.phone).includes(identifierQuery) ||
       client.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      client.caseNumber?.includes(searchQuery),
+      (client.caseNumber && latinDigits(client.caseNumber).includes(identifierQuery)),
   )
 
   return (
@@ -128,23 +131,15 @@ export default function ClientsPage() {
                 ))}
               </div>
             ) : (
-              <Card className="border-primary/20 bg-card">
-                <CardContent className="p-12 text-center">
-                  <Users className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-semibold text-foreground mb-2">
-                    {searchQuery ? "لا توجد نتائج" : "لا يوجد عملاء"}
-                  </h3>
-                  <p className="text-muted-foreground mb-4">
-                    {searchQuery ? "جرب البحث بكلمات مختلفة" : "ابدأ بإضافة عميل جديد من الزر أعلاه"}
-                  </p>
-                  {!searchQuery && (
-                    <Button onClick={handleAddNew} className="gap-2">
-                      <Plus className="w-4 h-4" />
-                      إضافة عميل جديد
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
+              <EmptyState
+                icon={searchQuery ? Search : Users}
+                title={searchQuery ? "لا توجد نتائج" : "لا يوجد عملاء"}
+                description={searchQuery ? "جرّب البحث بالاسم أو جزء منه أو برقم الهاتف." : "أضف أول عميل ليظهر في دليل عملاء المكتب."}
+              >
+                {!searchQuery && <Button onClick={handleAddNew}>
+                  <Plus size={16} aria-hidden /> إضافة عميل جديد
+                </Button>}
+              </EmptyState>
             )}
           </main>
         </div>

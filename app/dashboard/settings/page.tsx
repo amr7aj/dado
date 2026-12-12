@@ -11,6 +11,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { useAuth } from "@/lib/auth-context"
+import { PasskeyEnrollment } from "@/components/mahdar-passkeys"
 import { PushSettings } from "@/components/push-settings"
 import { useTheme } from "@/lib/theme-context"
 
@@ -56,6 +57,7 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
             <PushSettings userId={user.id} />
+            <PasskeyEnrollment />
           </div>
         </main>
       </div>

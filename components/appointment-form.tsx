@@ -1,5 +1,6 @@
 "use client"
 
+import { latinDigits } from "@/lib/display-numbers"
 import { dateKey } from "@/lib/calendar-date"
 import type React from "react"
 import type { Appointment } from "@/lib/types"
@@ -211,7 +212,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
                 <Calendar className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="date"
-                  type="date"
+                  type="date" lang="en-US"
                   value={formData.date}
                   onChange={(e) => setFormData({ ...formData, date: e.target.value })}
                   className="pr-10"
@@ -226,7 +227,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
                 <Clock className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <Input
                   id="time"
-                  type="time"
+                  type="time" lang="en-US"
                   value={formData.time}
                   onChange={(e) => setFormData({ ...formData, time: e.target.value })}
                   className="pr-10"
@@ -266,7 +267,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
             ربط بملف قضية
             <select className="min-h-11 rounded-md border bg-background px-3" value={formData.caseId} onChange={e => { const selected = cases.find(record => record.id === e.target.value && record.clientId === formData.clientId); setFormData({ ...formData, caseId: selected?.id ?? "", caseNumber: selected?.caseNumber ?? "" }) }}>
               <option value="">من دون ربط</option>
-              {cases.filter(record => record.clientId === formData.clientId).map(record => <option value={record.id} key={record.id}>{record.name} · {record.caseNumber}</option>)}
+              {cases.filter(record => record.clientId === formData.clientId).map(record => <option value={record.id} key={record.id}>{record.name} · {latinDigits(record.caseNumber)}</option>)}
             </select>
           </label>}
           <div className="grid grid-cols-2 gap-4">
@@ -320,7 +321,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
                   <Label htmlFor="nextDate">التاريخ</Label>
                   <Input
                     id="nextDate"
-                    type="date"
+                    type="date" lang="en-US"
                     value={formData.nextAppointmentDate}
                     onChange={(e) => setFormData({ ...formData, nextAppointmentDate: e.target.value })}
                   />
@@ -329,7 +330,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
                   <Label htmlFor="nextTime">الوقت</Label>
                   <Input
                     id="nextTime"
-                    type="time"
+                    type="time" lang="en-US"
                     value={formData.nextAppointmentTime}
                     onChange={(e) => setFormData({ ...formData, nextAppointmentTime: e.target.value })}
                   />

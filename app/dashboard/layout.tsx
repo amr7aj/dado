@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth-context"
 import { AppointmentsProvider } from "@/lib/appointments-context"
 import { DataProvider } from "@/lib/data-context"
 import { WorkspaceSkeleton } from "@/components/workspace-skeleton"
+import { MahdarOnboarding } from "@/components/mahdar-onboarding"
 import { DeadlineAlert } from "@/components/deadline-alert"
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
@@ -17,6 +18,6 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   }, [router, user, isLoading, recovering])
   if (isLoading || !user || recovering) return <WorkspaceSkeleton />
   return <Suspense fallback={<WorkspaceSkeleton />}>
-    <AppointmentsProvider><DataProvider><DeadlineAlert />{children}</DataProvider></AppointmentsProvider>
+    <AppointmentsProvider><DataProvider><DeadlineAlert />{children}<MahdarOnboarding accountId={user.id} /></DataProvider></AppointmentsProvider>
   </Suspense>
 }

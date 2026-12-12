@@ -9,9 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 type Totals = { fee: bigint; paid: bigint }
 function formatMinor(amount: bigint) {
-  const nf = new Intl.NumberFormat("ar-SY")
+  const nf = new Intl.NumberFormat("en-US")
   const decimal = nf.formatToParts(0.1).find(p => p.type === "decimal")?.value ?? "."
-  return nf.format(amount / BigInt(100)) + decimal + new Intl.NumberFormat("ar-SY", { minimumIntegerDigits: 2 }).format(amount % BigInt(100))
+  return nf.format(amount / BigInt(100)) + decimal + new Intl.NumberFormat("en-US", { minimumIntegerDigits: 2 }).format(amount % BigInt(100))
 }
 export function ClientBalances({ clientId }: { clientId: string }) {
   const { cases } = useData()

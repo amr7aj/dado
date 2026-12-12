@@ -1,3 +1,4 @@
+import { latinDigits } from "@/lib/display-numbers"
 import { parseCalendarDate } from "@/lib/calendar-date"
 import type { Notification } from "@/lib/notifications"
 import { Card, CardContent } from "@/components/ui/card"
@@ -30,9 +31,9 @@ export function NotificationCard({ notification }: NotificationCardProps) {
       case "high":
         return "bg-red-500/10 border-red-500/30 text-red-700 dark:text-red-300"
       case "medium":
-        return "bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300"
+        return "bg-secondary/12 border-secondary/35 text-secondary "
       case "low":
-        return "bg-blue-500/10 border-blue-500/30 text-sky-800 dark:text-sky-300"
+        return "bg-muted/45 border-border text-muted-foreground "
       default:
         return "bg-muted border-border text-muted-foreground"
     }
@@ -58,8 +59,8 @@ export function NotificationCard({ notification }: NotificationCardProps) {
       className={cn(
         "border-s-4",
         notification.priority === "high" && "border-red-500/30 bg-red-500/5",
-        notification.priority === "medium" && "border-amber-500/35 bg-amber-500/5",
-        notification.priority === "low" && "border-blue-500/30 bg-blue-500/5",
+        notification.priority === "medium" && "border-secondary/35 bg-secondary/12",
+        notification.priority === "low" && "border-border bg-muted/45",
       )}
     >
       <CardContent className="p-4 sm:p-5">
@@ -82,7 +83,7 @@ export function NotificationCard({ notification }: NotificationCardProps) {
               <div className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
                 <span>
-                  {parseCalendarDate(notification.date).toLocaleDateString("ar-EG", {
+                  {parseCalendarDate(notification.date).toLocaleDateString("ar-SY-u-nu-latn", {
                     weekday: "long",
                     year: "numeric",
                     month: "long",
@@ -92,7 +93,7 @@ export function NotificationCard({ notification }: NotificationCardProps) {
               </div>
               <div className="flex items-center gap-1">
                 <Clock className="w-4 h-4" />
-                <span>{notification.time}</span>
+                <bdi>{latinDigits(notification.time)}</bdi>
               </div>
             </div>
           </div>

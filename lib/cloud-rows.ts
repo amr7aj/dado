@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import { cloudSaveLabel, confirmSave } from "./save-feedback"
 import { getSupabase } from "./supabase"
 
 type Row = { id: string }
@@ -83,6 +84,8 @@ export function useCloudRows<T extends Row>(table: Table, owner: string) {
     if (active.current) {
       revisions.current.set(id, response.data.revision as number)
       replace(insert ? [...rows.current, item] : rows.current.map((row) => row.id === id ? item : row))
+      const tone = insert ? "create" : "edit"
+      confirmSave(cloudSaveLabel(table, tone, !!("legalDeadline" in item && item.legalDeadline)), tone)
     }
     return true
   }
@@ -100,13 +103,18 @@ export function useCloudRows<T extends Row>(table: Table, owner: string) {
     if (error || !data) return false
     if (active.current) {
       revisions.current.delete(id)
+      const item = rows.current.find(row => row.id === id)
       replace(rows.current.filter((item) => item.id !== id))
+      confirmSave(cloudSaveLabel(table, "remove", !!(item && "legalDeadline" in item && item.legalDeadline)), "remove")
     }
     return true
   })
   return { items, loading, loadError, writeError, reload: () => {
-    setWriteError(false)
-    setReloadId((n) => n + 1)
+    void queue.current.then(() => {
+      if (!active.current) return
+      setWriteError(false)
+      setReloadId((n) => n + 1)
+    })
   }, dismissError: () => setWriteError(false), insert, patch, remove }
 }
 

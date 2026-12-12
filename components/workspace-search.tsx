@@ -1,5 +1,6 @@
 "use client"
 
+import { latinDigits } from "@/lib/display-numbers"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { BriefcaseBusiness, CalendarDays, Search, Users } from "lucide-react"
@@ -101,7 +102,7 @@ export function WorkspaceSearch() {
             onClick={() => visit(result)}>
             <Icon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
             <span className="min-w-0 flex-1"><span className="block truncate font-medium">{result.title}</span>
-              <span className="block truncate text-xs text-muted-foreground"><bdi>{result.context}</bdi></span></span>
+              <span className="block truncate text-xs text-muted-foreground"><bdi>{result.kind === "agenda" ? result.context : latinDigits(result.context)}</bdi></span></span>
             <span className="text-xs text-muted-foreground">{label}</span>
           </li>
         })}

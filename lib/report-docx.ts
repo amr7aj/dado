@@ -97,14 +97,14 @@ export function makeReportDocx(report: Report, includeTitles = false) {
   ]
   if (includeTitles) {
     for (const item of report.sessions.slice(0, maxRows)) body.push(p(item.date + " " + (item.time || "") + " | " + String(item.title ?? "").slice(0, 280)))
-    if (report.sessions.length > maxRows) body.push(p("التفاصيل تعرض أول ٣٠٠ سجل؛ الإجمالي يشمل كامل الفترة."))
+    if (report.sessions.length > maxRows) body.push(p("التفاصيل تعرض أول 300 سجل؛ الإجمالي يشمل كامل الفترة."))
   }
   body.push(p("المهام المستحقة خلال الفترة", "section"))
   body.push(p("الإجمالي: " + report.tasks.length + " | معلّقة: " + tasksCount.pending + " | قيد العمل: " +
     tasksCount["in-progress"] + " | مكتملة حالياً: " + tasksCount.completed))
   if (includeTitles) {
     for (const item of report.tasks.slice(0, maxRows)) body.push(p(item.dueDate + " | " + String(item.title ?? "").slice(0, 280)))
-    if (report.tasks.length > maxRows) body.push(p("التفاصيل تعرض أول ٣٠٠ سجل؛ الإجمالي يشمل كامل الفترة."))
+    if (report.tasks.length > maxRows) body.push(p("التفاصيل تعرض أول 300 سجل؛ الإجمالي يشمل كامل الفترة."))
   }
   body.push(p("الدفعات المسجّلة", "section"))
   if (!report.collections) body.push(p("بيانات الدفعات غير متاحة. لا يمثل ذلك صفراً."))

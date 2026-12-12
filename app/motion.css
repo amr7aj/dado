@@ -1,0 +1,59 @@
+body { font-variant-numeric: tabular-nums; }
+html:has([data-workspace-gesture]) { overscroll-behavior-y: contain; }
+[data-workspace-gesture] main {
+  animation: mahdar-page-enter 200ms cubic-bezier(.22,.74,.3,1) both;
+}
+@keyframes mahdar-page-enter { from {opacity:.72} to {opacity:1} }
+[data-slot="button"]:not(:disabled):active {
+  transform: scale(.974);
+  transition: transform 110ms cubic-bezier(.24,.76,.32,1);
+}
+.mahdar-save-notice {
+  position: fixed; inset-inline-end: max(16px, env(safe-area-inset-right,0px));
+  inset-block-end: calc(86px + env(safe-area-inset-bottom,0px));
+  z-index: 45;
+  display: flex; align-items: center; gap: 8px; overflow: hidden;
+  max-inline-size: calc(100vw - 32px); padding: 8px 12px;
+  color: var(--foreground); background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: 0 8px 24px rgb(0 0 0 / .17);
+  font-weight: 650; animation: mahdar-save-in 200ms cubic-bezier(.22,.74,.3,1) both;
+}
+.mahdar-save-notice:is([data-tone="create"],[data-tone="edit"]) {
+  border-color: color-mix(in srgb,#bd9c56 68%,var(--border));
+}
+.mahdar-save-notice[data-tone="create"]::before {
+  content: ""; pointer-events: none; position: absolute; inset: 0;
+  background: linear-gradient(112deg,transparent 28%,rgb(214 174 87 / .18) 48%,transparent 68%);
+  animation: mahdar-save-light 700ms ease-out both;
+}
+.mahdar-save-check { display: grid; place-items: center; inline-size:32px; block-size:32px; color: var(--primary); }
+.mahdar-save-notice button { display:grid; place-items:center; inline-size:48px; block-size:48px; border-radius:12px; }
+.mahdar-save-notice button:hover { background:var(--muted); }
+.mahdar-pull-indicator {
+  display:flex; align-items:center; gap:8px; position:fixed; z-index:42;
+  top:calc(16px + env(safe-area-inset-top,0px)); left:50%; translate:-50% 0;
+  padding:8px 16px; border: 1px solid var(--border); border-radius:12px;
+  color:var(--foreground); background:var(--card); pointer-events:none; font-size:.875rem;
+}
+@keyframes mahdar-save-in { from {opacity:0; transform:translateY(8px) scale(.98)} to {opacity:1; transform:none} }
+@keyframes mahdar-save-light { from {transform:translateX(110%)} to {transform:translateX(-110%)} }
+@media (prefers-reduced-motion: reduce) {
+  [data-workspace-gesture] main,.mahdar-save-notice { animation:none; }
+  .mahdar-save-notice::before { display:none; }
+  [data-slot="button"]:not(:disabled):active { transform:none; transition:none; }
+}
+:where([data-slot="button"],input[type="date"],input[type="time"],input[type="number"],select) {
+  min-block-size: var(--mahdar-control-size,48px);
+}
+:where(input[type="date"],input[type="time"],input[type="number"]) {
+  direction:ltr; text-align:end; font-variant-numeric:tabular-nums;
+}
+.mahdar-save-notice[data-tone="edit"]::after {
+  content:""; position:absolute; inset-inline:12px; inset-block-end:0; height:1px;
+  background:var(--mahdar-gold); transform-origin:right;
+  animation:mahdar-confirm-rule 360ms ease-out both;
+}
+@keyframes mahdar-confirm-rule { from {transform:scaleX(0)} to {transform:scaleX(1)} }
+@media(prefers-reduced-motion:reduce) {
+  .mahdar-save-notice[data-tone="edit"]::after {animation:none;}
+}

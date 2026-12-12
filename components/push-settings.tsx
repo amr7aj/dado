@@ -42,7 +42,7 @@ export function PushSettings({ userId }: { userId: string }) {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2"><BellRing size={18} /> تنبيهات المواعيد على الجهاز</CardTitle>
-        <CardDescription>تذكير قبل الموعد بنحو ٣٠ دقيقة حسب توقيت هذا الجهاز. ما بيظهر اسم الموكّل أو القضية على شاشة القفل.</CardDescription>
+        <CardDescription>تذكير قبل الموعد بنحو 30 دقيقة حسب توقيت هذا الجهاز. ما بيظهر اسم الموكّل أو القضية على شاشة القفل.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         {status === "loading" && <p role="status" className="text-sm text-muted-foreground">جارٍ التحقق من إعدادات الجهاز…</p>}

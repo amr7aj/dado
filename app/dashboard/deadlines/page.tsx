@@ -69,8 +69,8 @@ export default function DeadlinesPage() {
           <h2 className="flex items-center gap-2 text-xl font-bold"><CalendarClock strokeWidth={1.5} className="size-5 text-primary" /> احتساب مهلة</h2>
           <p className="rounded-lg border border-border bg-muted/50 p-3 text-sm text-muted-foreground">الحساب بالأيام التقويمية فقط. لا يحدّد مدة الطعن من نوع القرار، ولا يستبعد العطل أو يعدّل تاريخ المباشرة. راجع القاعدة وتاريخ التبليغ أو القرار قبل الاعتماد.</p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="grid gap-1 text-sm">تاريخ بدء احتساب المهلة<input type="date" min="1900-01-01" max="9999-12-31" required className={input} value={start} onChange={e => setStart(e.target.value)} /></label>
-            <label className="grid gap-1 text-sm">مدة المهلة بالأيام<input type="number" inputMode="numeric" min="1" max="3650" required className={input} value={length} onChange={e => setLength(e.target.value)} /></label>
+            <label className="grid gap-1 text-sm">تاريخ بدء احتساب المهلة<input type="date" lang="en-US" min="1900-01-01" max="9999-12-31" required className={input} value={start} onChange={e => setStart(e.target.value)} /></label>
+            <label className="grid gap-1 text-sm">مدة المهلة بالأيام<input type="number" lang="en-US" inputMode="numeric" min="1" max="3650" required className={input} value={length} onChange={e => setLength(e.target.value)} /></label>
           </div>
           <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={includeStart} onChange={e => setIncludeStart(e.target.checked)} /> احتسب تاريخ البدء كأول يوم</label>
           {due && <output aria-live="polite" className="block rounded-lg border border-border bg-muted/40 p-4"><span className="text-sm">آخر يوم حسب المدخلات</span><strong dir="ltr" className="mt-1 block w-fit text-2xl tabular-nums">{due}</strong><span className="text-sm">{deadlineLabel(deadlineRemaining(today, due))}</span></output>}
@@ -78,7 +78,7 @@ export default function DeadlinesPage() {
           <label className="grid gap-1 text-sm">مرجع القاعدة أو مصدرها<input value={reference} required maxLength={250} className={input} onChange={e => setReference(e.target.value)} placeholder="اسم النص والمادة أو المرجع المعتمد" /></label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="grid gap-1 text-sm">ربط بقضية (اختياري)<select className={input} value={caseId} onChange={e => setCaseId(e.target.value)}><option value="">من دون قضية</option>{cases.map(item => <option value={item.id} key={item.id}>{item.name}</option>)}</select></label>
-            <label className="grid gap-1 text-sm">التنبيه داخل التطبيق قبل (بالأيام)<input value={notice} required type="number" min="0" max="365" className={input} onChange={e => setNotice(e.target.value)} /></label>
+            <label className="grid gap-1 text-sm">التنبيه داخل التطبيق قبل (بالأيام)<input value={notice} required type="number" lang="en-US" min="0" max="365" className={input} onChange={e => setNotice(e.target.value)} /></label>
           </div>
           <Button type="submit" disabled={!due || saving}>{saving ? "جارٍ الحفظ…" : "حفظ المهلة والتنبيه"}</Button>
           <p role="status" className="text-sm">{message}</p>

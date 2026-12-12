@@ -37,7 +37,7 @@ export function DashboardHeader() {
           <div className="min-w-0">
           <p className="truncate text-sm font-bold text-primary sm:text-lg">مَحضر <span className="hidden text-muted-foreground sm:inline">· مساحة المكتب</span></p>
           <p className="mahdar-date truncate text-sm text-muted-foreground">
-            {new Date().toLocaleDateString("ar-SY", {
+            {new Date().toLocaleDateString("ar-SY-u-nu-latn", {
               weekday: "long",
               year: "numeric",
               month: "long",

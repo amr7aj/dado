@@ -4,6 +4,9 @@ import { AuthProvider } from "@/lib/auth-context"
 import { InstallApp } from "@/components/install-app"
 import { ThemeProvider } from "@/lib/theme-context"
 import "./globals.css"
+import "./motion.css"
+import { MahdarOpening } from "@/components/mahdar-opening"
+import { SaveFeedbackLayer } from "@/components/save-feedback"
 
 export const metadata: Metadata = {
   title: { default: "مَحضر | المكتب القانوني", template: "%s | مَحضر" },
@@ -25,6 +28,8 @@ export default function RootLayout({
           <AuthProvider>
             {children}
             <InstallApp />
+            <SaveFeedbackLayer />
+            <MahdarOpening />
           </AuthProvider>
         </ThemeProvider>
       </body>

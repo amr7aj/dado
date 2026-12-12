@@ -1,5 +1,6 @@
 "use client"
 
+import { confirmSave } from "@/lib/save-feedback"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import { Download, Eye, FileText, Paperclip, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -9,7 +10,7 @@ import {
   categorizeCaseFile, previewCaseImage, type AttachmentCategory, type CaseAttachment,
 } from "@/lib/case-attachments"
 
-const sizeFormat = new Intl.NumberFormat("ar", { maximumFractionDigits: 1 })
+const sizeFormat = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 })
 function fileSize(bytes: number) {
   return bytes >= 1024 * 1024 ? sizeFormat.format(bytes / (1024 * 1024)) + " م.ب" :
     sizeFormat.format(Math.max(0.1, bytes / 1024)) + " ك.ب"
@@ -69,6 +70,7 @@ export function CaseAttachments({ caseId, onChanged }: { caseId: string; onChang
       setFiles(rows); onChanged(rows); setFilter("all")
       if (input.current) input.current.value = ""
       setNotice("رُفع الملف.")
+      confirmSave("رُفع المستند", "create")
     })
   }
 
@@ -130,6 +132,7 @@ export function CaseAttachments({ caseId, onChanged }: { caseId: string; onChang
                         const value = event.target.value as AttachmentCategory
                         void run("حفظ تصنيف الملف…", async () => {
                           const updated = await categorizeCaseFile(file, value)
+                          confirmSave("حُفظ تصنيف المستند", "edit")
                           const rows = files.map((item) => item.id === updated.id ? updated : item)
                           setFiles(rows); onChanged(rows)
                         })
@@ -157,6 +160,7 @@ export function CaseAttachments({ caseId, onChanged }: { caseId: string; onChang
                         setFiles(rows); onChanged(rows)
                         if (preview?.file.id === file.id) setPreview(null)
                         setNotice("حُذف المرفق.")
+                        confirmSave("حُذف المرفق", "remove")
                       })
                     }}><Trash2 aria-hidden className="size-4" /></Button>
                 </div>

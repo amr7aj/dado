@@ -19,7 +19,7 @@ const entityLabels = {
 const actionLabels = { insert: "إضافة", update: "تعديل", delete: "حذف" } as const
 type Activity = { id: number; entity: keyof typeof entityLabels; action: keyof typeof actionLabels; occurred_at: string }
 const pageSize = 25
-const dateTime = new Intl.DateTimeFormat("ar-SY", { dateStyle: "medium", timeStyle: "short" })
+const dateTime = new Intl.DateTimeFormat("ar-SY-u-nu-latn", { dateStyle: "medium", timeStyle: "short" })
 
 export default function ActivityPage() {
   const { user } = useAuth()

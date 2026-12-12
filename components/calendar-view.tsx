@@ -13,8 +13,8 @@ interface CalendarViewProps {
   selectedDate: string
 }
 
-const titleFormat = new Intl.DateTimeFormat("ar-SY", { month: "long", year: "numeric" })
-const labelFormat = new Intl.DateTimeFormat("ar-SY", { dateStyle: "full" })
+const titleFormat = new Intl.DateTimeFormat("ar-SY-u-nu-latn", { month: "long", year: "numeric" })
+const labelFormat = new Intl.DateTimeFormat("ar-SY-u-nu-latn", { dateStyle: "full" })
 const weekdays = ["أحد", "اثن", "ثلا", "أرب", "خمي", "جمع", "سبت"]
 
 export function CalendarView({ onDateSelect, selectedDate }: CalendarViewProps) {
