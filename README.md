@@ -1,30 +1,31 @@
-# Lawyer agenda website
+# Dado | Legal office agenda prototype
 
-*Automatically synced with your [v0.app](https://v0.app) deployments*
+An Arabic-oriented web application prototype for organizing legal-office work and case scheduling. The repository contains a Next.js/React and TypeScript implementation with Tailwind CSS and Radix UI components.
 
-[![Deployed on Vercel](https://img.shields.io/badge/Deployed%20on-Vercel-black?style=for-the-badge&logo=vercel)](https://vercel.com/amr7ajs-projects-5de56745/v0-lawyer-agenda-website)
-[![Built with v0](https://img.shields.io/badge/Built%20with-v0.app-black?style=for-the-badge)](https://v0.app/chat/bMXIDneyknj)
+## Source structure
 
-## Overview
+- `app/` — landing, signup and dashboard routes
+- `components/` — reusable user-interface components
+- `lib/` — application utilities
+- `styles/` and `public/` — styles and static resources
 
-This repository will stay in sync with your deployed chats on [v0.app](https://v0.app).
-Any changes you make to your deployed app will be automatically pushed to this repository from [v0.app](https://v0.app).
+## Local development
 
-## Deployment
+The project uses pnpm. Run:
 
-Your project is live at:
+```bash
+pnpm install
+pnpm dev
+```
 
-**[https://vercel.com/amr7ajs-projects-5de56745/v0-lawyer-agenda-website](https://vercel.com/amr7ajs-projects-5de56745/v0-lawyer-agenda-website)**
+A production build can be attempted with `pnpm build`. This is a prototype repository; current deployment, authentication, and production data persistence are not guaranteed by this README.
 
-## Build your app
+## Portfolio
 
-Continue building your app on:
+See [AMR7AJ's current personal portfolio](https://amr-7aj-abd-alaal.netlify.app/) for selected projects and their current presentations.
 
-**[https://v0.app/chat/bMXIDneyknj](https://v0.app/chat/bMXIDneyknj)**
+---
 
-## How It Works
+## دادو | نموذج أجندة مكتب محاماة
 
-1. Create and modify your project using [v0.app](https://v0.app)
-2. Deploy your chats from the v0 interface
-3. Changes are automatically pushed to this repository
-4. Vercel deploys the latest version from this repository
+واجهة عربية لتنظيم أعمال المكتب ومواعيد القضايا. هذا المستودع نموذج تطوير، وليس إثباتاً لجاهزية نظام إنتاجي أو حماية بيانات العملاء.
