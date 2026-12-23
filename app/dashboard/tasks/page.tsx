@@ -17,7 +17,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Plus, CheckCircle2, Circle, Clock, Trash2, Edit } from "lucide-react"
-import type { Task } from "@/lib/types"
+import type { Task, TaskPriorityValue, TaskStatusValue } from "@/lib/types"
+import { taskPriority, taskStatus } from "@/lib/task-values"
 
 export default function TasksPage() {
   const { user, isLoading } = useAuth()
@@ -32,8 +33,8 @@ export default function TasksPage() {
     title: "",
     description: "",
     dueDate: "",
-    priority: "medium" as "low" | "medium" | "high",
-    status: "pending" as "pending" | "in-progress" | "completed",
+    priority: "medium" as TaskPriorityValue,
+    status: "pending" as TaskStatusValue,
     caseId: "",
     caseName: "",
   })
@@ -90,8 +91,8 @@ export default function TasksPage() {
       title: task.title,
       description: task.description || "",
       dueDate: task.dueDate,
-      priority: task.priority,
-      status: task.status,
+      priority: taskPriority(task.priority),
+      status: taskStatus(task.status),
       caseId: task.caseId || "",
       caseName: task.caseName || "",
     })
@@ -99,8 +100,8 @@ export default function TasksPage() {
   }
 
   const filteredTasks = tasks.filter((task) => {
-    if (filterStatus !== "all" && task.status !== filterStatus) return false
-    if (filterPriority !== "all" && task.priority !== filterPriority) return false
+    if (filterStatus !== "all" && taskStatus(task.status) !== filterStatus) return false
+    if (filterPriority !== "all" && taskPriority(task.priority) !== filterPriority) return false
     return true
   })
 
@@ -128,9 +129,10 @@ export default function TasksPage() {
 
   const stats = {
     total: tasks.length,
-    pending: tasks.filter((t) => t.status === "pending").length,
-    inProgress: tasks.filter((t) => t.status === "in-progress").length,
-    completed: tasks.filter((t) => t.status === "completed").length,
+    pending: tasks.filter((t) => taskStatus(t.status) === "pending").length,
+    inProgress: tasks.filter((t) => taskStatus(t.status) === "in-progress").length,
+    completed: tasks.filter((t) => taskStatus(t.status) === "completed").length,
+    deferred: tasks.filter((t) => taskStatus(t.status) === "deferred").length,
   }
 
   return (
@@ -216,7 +218,7 @@ export default function TasksPage() {
                         <Label>الأولوية</Label>
                         <Select
                           value={formData.priority}
-                          onValueChange={(value: any) => setFormData({ ...formData, priority: value })}
+                          onValueChange={(value) => setFormData({ ...formData, priority: value as TaskPriorityValue })}
                         >
                           <SelectTrigger>
                             <SelectValue />
@@ -233,7 +235,7 @@ export default function TasksPage() {
                         <Label>الحالة</Label>
                         <Select
                           value={formData.status}
-                          onValueChange={(value: any) => setFormData({ ...formData, status: value })}
+                          onValueChange={(value) => setFormData({ ...formData, status: value as TaskStatusValue })}
                         >
                           <SelectTrigger>
                             <SelectValue />
@@ -242,6 +244,7 @@ export default function TasksPage() {
                             <SelectItem value="pending">قيد الانتظار</SelectItem>
                             <SelectItem value="in-progress">قيد التنفيذ</SelectItem>
                             <SelectItem value="completed">مكتملة</SelectItem>
+                            <SelectItem value="deferred">مؤجلة</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
@@ -258,7 +261,7 @@ export default function TasksPage() {
               </Dialog>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
               <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-blue-600/10 border-blue-500/20">
                 <div className="text-2xl font-bold text-blue-600">{stats.total}</div>
                 <div className="text-sm text-muted-foreground">إجمالي المهام</div>
@@ -275,6 +278,10 @@ export default function TasksPage() {
                 <div className="text-2xl font-bold text-green-600">{stats.completed}</div>
                 <div className="text-sm text-muted-foreground">مكتملة</div>
               </Card>
+              <Card className="p-4 border-muted">
+                <div className="text-2xl font-bold">{stats.deferred}</div>
+                <div className="text-sm text-muted-foreground">مؤجلة</div>
+              </Card>
             </div>
 
             <div className="flex gap-4">
@@ -287,6 +294,7 @@ export default function TasksPage() {
                   <SelectItem value="pending">قيد الانتظار</SelectItem>
                   <SelectItem value="in-progress">قيد التنفيذ</SelectItem>
                   <SelectItem value="completed">مكتملة</SelectItem>
+                            <SelectItem value="deferred">مؤجلة</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -312,11 +320,11 @@ export default function TasksPage() {
                 filteredTasks.map((task) => (
                   <Card
                     key={task.id}
-                    className={`p-4 hover:shadow-lg transition-all border-primary/20 bg-card/90 backdrop-blur-sm ${getPriorityColor(task.priority)}`}
+                    className={`p-4 hover:shadow-lg transition-all border-primary/20 bg-card/90 backdrop-blur-sm ${getPriorityColor(taskPriority(task.priority))}`}
                   >
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex items-start gap-3 flex-1">
-                        {getStatusIcon(task.status)}
+                        {getStatusIcon(taskStatus(task.status))}
                         <div className="flex-1">
                           <h3 className="font-semibold text-lg">{task.title}</h3>
                           {task.description && <p className="text-sm text-muted-foreground mt-1">{task.description}</p>}
@@ -325,14 +333,14 @@ export default function TasksPage() {
                             {task.caseName && <span>📁 {task.caseName}</span>}
                             <span
                               className={`px-2 py-0.5 rounded ${
-                                task.priority === "high"
+                                taskPriority(task.priority) === "high"
                                   ? "bg-red-100 text-red-700"
-                                  : task.priority === "medium"
+                                  : taskPriority(task.priority) === "medium"
                                     ? "bg-yellow-100 text-yellow-700"
                                     : "bg-green-100 text-green-700"
                               }`}
                             >
-                              {task.priority === "high" ? "عالية" : task.priority === "medium" ? "متوسطة" : "منخفضة"}
+                              {taskPriority(task.priority) === "high" ? "عالية" : taskPriority(task.priority) === "medium" ? "متوسطة" : "منخفضة"}
                             </span>
                           </div>
                         </div>

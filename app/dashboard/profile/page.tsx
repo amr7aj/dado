@@ -41,7 +41,7 @@ export default function ProfilePage() {
   useEffect(() => {
     if (profile) {
       setFormData({
-        fullName: profile.fullName || "",
+        fullName: profile.fullName || profile.name || user?.name || "",
         licenseNumber: profile.licenseNumber || "",
         officeAddress: profile.officeAddress || "",
         phone: profile.phone || "",

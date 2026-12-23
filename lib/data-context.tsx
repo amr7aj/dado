@@ -107,6 +107,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     const newProfile: LawyerProfile = {
       ...profile,
       ...profileData,
+      name: profileData.fullName || profileData.name || profile?.name || user.name,
       id: profile?.id || Date.now().toString(),
       userId: user.id,
     } as LawyerProfile

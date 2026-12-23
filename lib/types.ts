@@ -46,6 +46,9 @@ export interface Case {
   userId: string
 }
 
+export type TaskPriorityValue = "low" | "medium" | "high"
+export type TaskStatusValue = "pending" | "in-progress" | "completed" | "deferred"
+
 export interface Task {
   id: string
   title: string
@@ -53,8 +56,8 @@ export interface Task {
   caseId?: string
   caseName?: string
   dueDate: string
-  priority: "عالية" | "متوسطة" | "منخفضة"
-  status: "بانتظار" | "منجزة" | "مؤجلة"
+  priority: TaskPriorityValue | "عالية" | "متوسطة" | "منخفضة"
+  status: TaskStatusValue | "بانتظار" | "منجزة" | "مؤجلة"
   createdAt: string
   userId: string
 }
@@ -63,6 +66,11 @@ export interface LawyerProfile {
   id: string
   name: string
   officeNumber?: string
+  fullName?: string
+  licenseNumber?: string
+  officeAddress?: string
+  bio?: string
+  website?: string
   phone?: string
   email?: string
   specialization?: string

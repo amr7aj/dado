@@ -28,7 +28,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const storedUser = localStorage.getItem("lawyer-agenda-user")
-    console.log("[v0] Checking stored user:", storedUser ? "Found" : "Not found")
     if (storedUser) {
       setUser(JSON.parse(storedUser))
     }
@@ -37,26 +36,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string, name?: string): Promise<boolean> => {
     try {
-      console.log("[v0] Login attempt for email:", email)
 
       const usersData = localStorage.getItem("lawyer-agenda-users")
       const users = usersData ? JSON.parse(usersData) : []
-
-      console.log("[v0] Total registered users:", users.length)
-      console.log(
-        "[v0] Registered emails:",
-        users.map((u: any) => u.email),
-      )
 
       const foundUser = users.find((u: any) => u.email === email && u.password === password)
 
       if (foundUser) {
         if (foundUser.blocked) {
-          console.log("[v0] User is blocked:", email)
           return false
         }
-
-        console.log("[v0] Login successful for:", email)
         const userData = {
           id: foundUser.id,
           name: foundUser.name,
@@ -69,12 +58,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return true
       }
 
-      const emailExists = users.find((u: any) => u.email === email)
-      if (emailExists) {
-        console.log("[v0] Email found but password incorrect")
-      } else {
-        console.log("[v0] Email not found in system")
-      }
 
       return false
     } catch (error) {
@@ -85,13 +68,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signup = async (name: string, email: string, password: string): Promise<boolean> => {
     try {
-      console.log("[v0] Signup attempt for email:", email)
 
       const usersData = localStorage.getItem("lawyer-agenda-users")
       const users = usersData ? JSON.parse(usersData) : []
 
       if (users.some((u: any) => u.email === email)) {
-        console.log("[v0] Email already exists:", email)
         return false
       }
 
@@ -106,7 +87,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       users.push(newUser)
       localStorage.setItem("lawyer-agenda-users", JSON.stringify(users))
-      console.log("[v0] User created successfully:", email)
 
       const userData = {
         id: newUser.id,
@@ -125,7 +105,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   const logout = () => {
-    console.log("[v0] User logged out")
     setUser(null)
     localStorage.removeItem("lawyer-agenda-user")
     router.push("/")

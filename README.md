@@ -29,3 +29,9 @@ See [AMR7AJ's current personal portfolio](https://amr-7aj-abd-alaal.netlify.app/
 ## دادو | نموذج أجندة مكتب محاماة
 
 واجهة عربية لتنظيم أعمال المكتب ومواعيد القضايا. هذا المستودع نموذج تطوير، وليس إثباتاً لجاهزية نظام إنتاجي أو حماية بيانات العملاء.
+
+## Security / الأمان
+
+This legacy branch is a browser-local prototype, not a production legal-data system. Its simulated sign-in stores passwords in localStorage. Do not enter real credentials, client records, case files or payment data. The separate Mahdar review branches require a verified backend, access controls and migration review before use with real data. A successful framework build does not make the prototype’s authentication secure.
+
+هذه النسخة التجريبية تحفظ البيانات وتسجيل الدخول محلياً في المتصفح، بما فيه كلمات المرور. لا تستخدم بيانات أو كلمات مرور حقيقية فيها.

@@ -81,6 +81,7 @@ export default function LoginPage() {
         </CardHeader>
 
         <CardContent>
+          <p role="note" className="mb-4 rounded-md border border-amber-500/40 bg-amber-500/10 p-3 text-sm text-foreground">نسخة تجريبية تحفظ المعلومات محلياً في المتصفح. لا تستخدم كلمة مرور حقيقية أو بيانات عملاء أو قضايا فعلية.</p>
           <form onSubmit={handleSubmit} className="space-y-5">
             {error && (
               <div className="flex items-center gap-2 p-3 rounded-lg bg-destructive/10 text-destructive border border-destructive/20 animate-in fade-in slide-in-from-top-2 duration-300">
