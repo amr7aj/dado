@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import { ReceiptText } from "lucide-react"
 import { useData } from "@/lib/data-context"
 import { readCaseBilling } from "@/lib/case-workspace"
-import { CURRENCY_LABELS, type Currency } from "@/lib/case-money"
+import { CURRENCY_LABELS, CURRENCY_SYMBOLS, type Currency } from "@/lib/case-money"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 type Totals = { fee: bigint; paid: bigint }
@@ -54,7 +54,7 @@ export function ClientBalances({ clientId }: { clientId: string }) {
         <div className="grid gap-3 sm:grid-cols-2">{[...active.totals.entries()].map(([currency,t]) => <section key={currency} className="rounded-lg border p-3 text-sm">
           <h3 className="mb-1 font-bold">{CURRENCY_LABELS[currency]}</h3>
           <dl className="space-y-1">
-            {[["الأتعاب",t.fee],["المدفوع",t.paid],["المتبقي",t.fee>t.paid?t.fee-t.paid:BigInt(0)],...(t.paid>t.fee?[["المدفوع الزائد",t.paid-t.fee] as const]:[])].map(([label,value]) => <div key={String(label)} className="flex justify-between gap-2"><dt>{label}</dt><dd className="tabular-nums"><bdi>{formatMinor(value as bigint)}</bdi></dd></div>)}
+            {[["الأتعاب",t.fee],["المدفوع",t.paid],["المتبقي",t.fee>t.paid?t.fee-t.paid:BigInt(0)],...(t.paid>t.fee?[["المدفوع الزائد",t.paid-t.fee] as const]:[])].map(([label,value]) => <div key={String(label)} className="flex justify-between gap-2"><dt>{label}</dt><dd className="tabular-nums"><bdi>{formatMinor(value as bigint)} {CURRENCY_SYMBOLS[currency]}</bdi></dd></div>)}
           </dl>
         </section>)}</div>
       </>}

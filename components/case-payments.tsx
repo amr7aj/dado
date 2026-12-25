@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { dateKey, parseCalendarDate } from "@/lib/calendar-date"
 import type { Case, LawyerProfile } from "@/lib/types"
-import { CURRENCY_LABELS, PAYMENT_LABELS, minorInput, moneyText, parseMinor, type Billing, type Currency, type Payment, type PaymentMethod } from "@/lib/case-money"
+import { CURRENCY_LABELS, CURRENCY_SYMBOLS, PAYMENT_LABELS, minorInput, moneyText, parseMinor, type Billing, type Currency, type Payment, type PaymentMethod } from "@/lib/case-money"
 import { storeCaseBilling, storeCasePayment } from "@/lib/case-workspace"
 import { openPaymentReceipt } from "@/lib/case-receipt"
 
@@ -48,7 +48,7 @@ export function CasePayments({ record, profile, data, onChange }: {
     if (fee === null) { setError("أدخل أتعاباً صالحة بمنزلتين عشريّتين على الأكثر."); return }
     void run("حفظ الأتعاب…", async () => {
       const current = await storeCaseBilling({case_id:record.id,currency,fee_minor:fee},!!data.billing)
-      onChange({...data,billing:current}); setFees(minorInput(current.fee_minor))
+      onChange({...data,billing:current}); setCurrency(current.currency); setFees(minorInput(current.fee_minor))
       confirmSave("حُفظت الأتعاب", data.billing ? "edit" : "create")
     })
   }
@@ -93,6 +93,7 @@ export function CasePayments({ record, profile, data, onChange }: {
         <select className={field} value={currency} disabled={data.payments.length > 0 || running.current} onChange={(e) => setCurrency(e.target.value as Currency)}>
           {Object.entries(CURRENCY_LABELS).map(([code,label]) => <option value={code} key={code}>{label}</option>)}
         </select>
+        {data.payments.length > 0 && <span className="block text-xs leading-5 text-muted-foreground">لا تتغيّر العملة بعد تسجيل دفعة بها؛ اختر الليرة الجديدة في ملف جديد أو ملف بلا دفعات.</span>}
       </label>
       <label className="space-y-1 text-sm">الأتعاب المتفق عليها
         <Input inputMode="decimal" dir="ltr" className="min-h-11" value={fees} onChange={(e) => setFees(e.target.value)} required />
@@ -100,7 +101,7 @@ export function CasePayments({ record, profile, data, onChange }: {
       <Button className="min-h-11" type="submit" disabled={running.current}>حفظ الأتعاب</Button>
     </form>
     {data.billing && <form onSubmit={savePayment} className="grid items-end gap-3 rounded-lg border p-3 sm:grid-cols-3">
-      <label className="space-y-1 text-sm">مبلغ الدفعة
+      <label className="space-y-1 text-sm">مبلغ الدفعة ({CURRENCY_SYMBOLS[data.billing.currency]})
         <Input dir="ltr" inputMode="decimal" className="min-h-11" value={amount} onChange={(e) => setAmount(e.target.value)} required />
       </label>
       <label className="space-y-1 text-sm">تاريخ الدفع

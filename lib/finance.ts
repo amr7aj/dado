@@ -1,5 +1,5 @@
 import type { Case } from "./types"
-import type { Billing, Currency, Payment } from "./case-money"
+import { CURRENCY_LABELS, type Billing, type Currency, type Payment } from "./case-money.ts"
 
 export type CaseLedger = { billing: Billing | null; payments: Payment[] }
 export type FinanceRow = { record: Case; currency: Currency | null; feeMinor: number | null; paidMinor: number | null; legacy: boolean }
@@ -45,11 +45,11 @@ function csvCell(value: string) {
   return '"' + safe.replace(/"/g, '""') + '"'
 }
 export function feesCsv(rows: FinanceRow[]) {
-  const header = ["القضية", "الرقم", "الموكّل", "العملة", "الأتعاب", "المدفوع", "المتبقي", "ملاحظة"]
+  const header = ["القضية", "الرقم", "الموكّل", "العملة", "الأتعاب", "المدفوع", "المتبقي", "ملاحظة", "وصف العملة"]
   return "\ufeff" + [header.map(csvCell).join(","), ...rows.map(row => {
     const { record, currency, feeMinor, paidMinor, legacy } = row
     const note = [currency ? "" : "لم تضبط الأتعاب", legacy ? "مبالغ قديمة بلا عملة غير محتسبة" : ""].filter(Boolean).join("؛ ")
     // Monetary cells generated from checked numbers, not user strings.
-    return [record.name, record.caseNumber, record.clientName, currency ?? ""].map(csvCell).concat([money(feeMinor),money(paidMinor),money(feeMinor === null || paidMinor === null ? null : feeMinor - paidMinor),csvCell(note)]).join(",")
+    return [record.name, record.caseNumber, record.clientName, currency ?? ""].map(csvCell).concat([money(feeMinor),money(paidMinor),money(feeMinor === null || paidMinor === null ? null : feeMinor - paidMinor),csvCell(note),csvCell(currency ? CURRENCY_LABELS[currency] : "")]).join(",")
   })].join("\r\n")
 }

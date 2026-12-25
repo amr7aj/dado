@@ -1,6 +1,7 @@
 "use client"
 
 import { officeDate } from "@/lib/deadlines"
+import { CURRENCY_LABELS, CURRENCY_SYMBOLS } from "@/lib/case-money"
 
 import { feesCsv } from "@/lib/finance"
 import { readFinanceRows } from "@/lib/finance-ledger"
@@ -129,8 +130,8 @@ export default function ReportsPage() {
                     : !report.collections ? <p className="mt-3 text-sm text-muted-foreground">بيانات الدفعات غير متاحة لهذه الفترة.</p>
                     : !report.collections.length ? <p className="mt-3 text-sm text-muted-foreground">لا توجد دفعات مسجّلة لهذه الفترة.</p>
                     : <dl className="mt-3 grid grid-cols-[1fr_auto] gap-x-2 gap-y-2 text-sm">{report.collections.map(item =>
-                        <div className="contents" key={item.currency}><dt><bdi>{item.currency}</bdi> · {number.format(item.count)} دفعة</dt>
-                          <dd className="font-semibold tabular-nums"><bdi>{formatReportAmount(item.amountMinor, item.currency)}</bdi></dd></div>)}</dl>}
+                        <div className="contents" key={item.currency}><dt><span>{CURRENCY_LABELS[item.currency]}</span> · {number.format(item.count)} دفعة</dt>
+                          <dd className="font-semibold tabular-nums"><bdi>{formatReportAmount(item.amountMinor, item.currency)} {CURRENCY_SYMBOLS[item.currency]}</bdi></dd></div>)}</dl>}
                 </section>
               </div>
               <section className="mahdar-paper grid gap-4 rounded-xl border bg-card p-5 sm:grid-cols-[1fr_auto] sm:items-center">

@@ -1,7 +1,7 @@
 import test from "node:test"
 import assert from "node:assert/strict"
 import { latinDigits } from "../lib/display-numbers.ts"
-import { moneyText, parseMinor } from "../lib/case-money.ts"
+import { moneyText, parseMinor, CURRENCY_LABELS, CURRENCY_SYMBOLS } from "../lib/case-money.ts"
 
 test("formats legacy Eastern numeric identifiers without touching surrounding text", () => {
   const stored = "محضر-٠١٢٣٤٥٦٧٨٩/۰۱۲۳۴۵۶۷۸۹"
@@ -12,7 +12,7 @@ test("formats legacy Eastern numeric identifiers without touching surrounding te
 })
 
 test("formats fees with Latin digits while preserving Arabic labels and localized inputs", () => {
-  assert.equal(moneyText(123456, "SYP"), "1,234.56 ليرة سورية")
+  assert.equal(moneyText(123456, "SYP"), "1,234.56 ل.س.ج")
   assert.equal(parseMinor("۱۲۳۴٫٥٦"), 123456)
 })
 
@@ -21,4 +21,10 @@ test("Arabic date formatting retains Arabic labels with Latin digits", () => {
   assert.match(label, /[\u0621-\u064A]/)
   assert.match(label, /12.*2026/)
   assert.doesNotMatch(label, /[\u0660-\u0669\u06F0-\u06F9]/)
+})
+
+test("new Syrian pound label and symbol remain distinct from USD", () => {
+  assert.equal(CURRENCY_LABELS.SYP, "ليرة سورية جديدة (ل.س.ج)")
+  assert.equal(CURRENCY_SYMBOLS.SYP, "ل.س.ج")
+  assert.equal(moneyText(123456, "USD"), "1,234.56 دولار أمريكي")
 })

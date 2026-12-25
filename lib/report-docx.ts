@@ -1,4 +1,5 @@
 import { formatReportAmount, type Report } from "./report-data.ts"
+import { CURRENCY_LABELS, CURRENCY_SYMBOLS } from "./case-money.ts"
 
 export const reportDocxType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 
@@ -109,7 +110,7 @@ export function makeReportDocx(report: Report, includeTitles = false) {
   body.push(p("الدفعات المسجّلة", "section"))
   if (!report.collections) body.push(p("بيانات الدفعات غير متاحة. لا يمثل ذلك صفراً."))
   else if (!report.collections.length) body.push(p("لا توجد دفعات مسجّلة خلال الفترة."))
-  else for (const item of report.collections) body.push(p(item.currency + " " + formatReportAmount(item.amountMinor, item.currency) + " | عدد الدفعات: " + item.count))
+  else for (const item of report.collections) body.push(p(CURRENCY_LABELS[item.currency] + " " + formatReportAmount(item.amountMinor, item.currency) + " " + CURRENCY_SYMBOLS[item.currency] + " | عدد الدفعات: " + item.count))
   body.push(p("مصدر التقرير: السجلات الحالية في مَحضر. تُصنّف المهام بحسب تاريخ الاستحقاق، وليس تاريخ الإكمال. المبالغ المقبوضة مأخوذة من الدفعات المؤرّخة فقط؛ لا تُجمع العملات المختلفة."))
   const doc = version + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
     '<w:body>' + body.join("") + '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1080" w:right="1080" w:bottom="1080" w:left="1080" w:header="600" w:footer="600" w:gutter="0"/></w:sectPr></w:body></w:document>'

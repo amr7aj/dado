@@ -1,5 +1,6 @@
-export const CURRENCY_LABELS = { SYP: "ليرة سورية", USD: "دولار أمريكي", EUR: "يورو" } as const
+export const CURRENCY_LABELS = { SYP: "ليرة سورية جديدة (ل.س.ج)", USD: "دولار أمريكي", EUR: "يورو" } as const
 export type Currency = keyof typeof CURRENCY_LABELS
+export const CURRENCY_SYMBOLS: Record<Currency, string> = { SYP: "ل.س.ج", USD: "دولار أمريكي", EUR: "يورو" }
 export const PAYMENT_LABELS = { cash: "نقداً", bank: "تحويل مصرفي", other: "أخرى" } as const
 export type PaymentMethod = keyof typeof PAYMENT_LABELS
 export const MAX_AMOUNT_MINOR = 1_000_000_000_000
@@ -19,7 +20,7 @@ export function minorInput(value: number) {
 }
 
 export function moneyText(value: number, currency: Currency) {
-  return `${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value / 100)} ${CURRENCY_LABELS[currency]}`
+  return `${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value / 100)} ${CURRENCY_SYMBOLS[currency]}`
 }
 
 export type Billing = { case_id: string; currency: Currency; fee_minor: number }
