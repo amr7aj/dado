@@ -1,5 +1,7 @@
 "use client"
 
+import { officeDate } from "@/lib/deadlines"
+
 import { dateKey } from "@/lib/calendar-date"
 import { createContext, useContext, type ReactNode } from "react"
 import type { Appointment, Client } from "./types"
@@ -56,12 +58,12 @@ function AccountAppointments({ owner, children }: { owner: string; children: Rea
   }
 
   const getTodayAppointments = () => {
-    const today = dateKey()
+    const today = officeDate()
     return getAppointmentsByDate(today).filter((apt) => apt.status === "scheduled")
   }
 
   const getUpcomingAppointments = () => {
-    const today = dateKey()
+    const today = officeDate()
     return appointments
       .filter((apt) => apt.date >= today && apt.status === "scheduled")
       .sort((a, b) => {

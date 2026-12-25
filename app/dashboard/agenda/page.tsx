@@ -1,7 +1,9 @@
 "use client"
 
+import { officeDate } from "@/lib/deadlines"
+
 import { addCalendarDays, dateKey, parseCalendarDate } from "@/lib/calendar-date"
-import { agendaWeek, groupAgenda } from "@/lib/agenda-view"
+import { agendaMonth, agendaWeek, conflictIds, groupAgenda } from "@/lib/agenda-view"
 import { useState, useEffect, useMemo } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { useRecordFocus } from "@/lib/use-record-focus"
@@ -40,18 +42,20 @@ export default function AgendaPage() {
   const searchParams = useSearchParams()
   const focusId = searchParams.get("focus")
   const focusDate = focusId && dismissedFocus !== focusId ? appointments.find((row) => row.id === focusId)?.date : undefined
-  const [selectedDate, setSelectedDate] = useState(dateKey)
-  const [view, setView] = useState<"day" | "week">("day")
+  const [selectedDate, setSelectedDate] = useState(officeDate)
+  const [view, setView] = useState<"day" | "week" | "month">("day")
+  const [caseId, setCaseId] = useState("")
   const [query, setQuery] = useState("")
   const [formDate, setFormDate] = useState<string>()
   const shownFilters = focusDate ? emptyDeskFilters : filters
   const explicitRange = !!(shownFilters.from || shownFilters.to)
-  const groups = useMemo(() => groupAgenda(filterAppointments(appointments, shownFilters, cases), query, "all"), [appointments, shownFilters, cases, query])
-  const today = dateKey()
-  const dates = explicitRange ? [...groups.keys()].sort() : view === "day" ? [selectedDate] : agendaWeek(selectedDate)
+  const groups = useMemo(() => groupAgenda(filterAppointments(appointments, shownFilters, cases).filter((a) => !caseId || focusDate || a.caseId === caseId), query, "all"), [appointments, shownFilters, cases, query, caseId, focusDate])
+  const conflicts = useMemo(() => conflictIds(appointments), [appointments])
+  const today = officeDate()
+  const dates = explicitRange ? [...groups.keys()].sort() : view === "day" ? [selectedDate] : view === "month" ? agendaMonth(selectedDate) : agendaWeek(selectedDate)
   const visibleCount = dates.reduce((total, date) => total + (groups.get(date)?.length ?? 0), 0)
   const loadingRows = cloudSources.some((source) => source.loading)
-  const hasFilters = !!query.trim() || countDeskFilters(shownFilters) > 0
+  const hasFilters = !!query.trim() || countDeskFilters(shownFilters) > 0 || !!caseId
 
   function dismissFocus() {
     if (!focusId || dismissedFocus === focusId) return
@@ -67,6 +71,7 @@ export default function AgendaPage() {
   }
   function clearFilters() {
     setQuery("")
+    setCaseId("")
     applyFilters(emptyDeskFilters)
   }
   function chooseCalendarDate(key: string) {
@@ -74,7 +79,7 @@ export default function AgendaPage() {
     dismissFocus()
     setSelectedDate(key)
   }
-  function chooseView(value: "day" | "week") {
+  function chooseView(value: "day" | "week" | "month") {
     if (explicitRange) applyFilters({ ...shownFilters, from: "", to: "" })
     dismissFocus()
     setView(value)
@@ -88,6 +93,7 @@ export default function AgendaPage() {
     if (!focusDate) return
     setSelectedDate(focusDate)
     setQuery("")
+    setCaseId("")
     setView("day")
   }, [focusId, focusDate])
   useRecordFocus(focusId, !!focusDate && dates.includes(focusDate) && !hasFilters && !loadingRows)
@@ -95,7 +101,8 @@ export default function AgendaPage() {
   if (isLoading || !user) return <p role="status" className="p-6">جارٍ التحميل…</p>
 
   function move(direction: number) {
-    chooseCalendarDate(dateKey(addCalendarDays(parseCalendarDate(selectedDate), direction * (view === "week" ? 7 : 1))))
+    const d = parseCalendarDate(selectedDate)
+    chooseCalendarDate(dateKey(view === "month" ? new Date(d.getFullYear(), d.getMonth() + direction, 1, 12) : addCalendarDays(d, direction * (view === "week" ? 7 : 1))))
   }
 
   return (
@@ -142,6 +149,7 @@ export default function AgendaPage() {
                   <div role="group" aria-label="طريقة عرض الأجندة" className="flex rounded-lg border p-1">
                     <Button size="sm" variant={view === "day" ? "default" : "ghost"} aria-pressed={view === "day"} onClick={() => chooseView("day")}>يوم</Button>
                     <Button size="sm" variant={view === "week" ? "default" : "ghost"} aria-pressed={view === "week"} onClick={() => chooseView("week")}>أسبوع</Button>
+                    <Button size="sm" variant={view === "month" ? "default" : "ghost"} aria-pressed={view === "month"} onClick={() => chooseView("month")}>شهر</Button>
                   </div>
                 </div>
                 <div className="grid gap-2">
@@ -151,18 +159,40 @@ export default function AgendaPage() {
                   </div>
                   {focusDate && <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground"><span>عرض الموعد من نتيجة البحث.</span><Button variant="link" className="h-auto p-0" onClick={() => dismissFocus()}>العودة للتصفية المحفوظة</Button></div>}
                   <WorkspaceFilters scope="agenda" filters={shownFilters} onChange={applyFilters} courts={courts} clients={clientChoices} />
+                  <select aria-label="تصفية حسب القضية" className="min-h-11 w-full rounded-md border bg-background px-3 text-sm" value={caseId} onChange={(e) => { dismissFocus(); setCaseId(e.target.value) }}>
+                    <option value="">كل القضايا</option>
+                    {cases.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
                 </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="font-semibold text-primary">
-                  {explicitRange ? "المواعيد ضمن الفترة المحددة" : view === "day" ? fullDate.format(parseCalendarDate(selectedDate)) : `من ${shortDate.format(parseCalendarDate(dates[0]))} إلى ${shortDate.format(parseCalendarDate(dates[6]))}`}
+                  {explicitRange ? "المواعيد ضمن الفترة المحددة" : view === "day" ? fullDate.format(parseCalendarDate(selectedDate)) : view === "month" ? new Intl.DateTimeFormat("ar", { month: "long", year: "numeric" }).format(parseCalendarDate(selectedDate)) : `من ${shortDate.format(parseCalendarDate(dates[0]))} إلى ${shortDate.format(parseCalendarDate(dates[6]))}`}
                 </h2>
                 <div className="flex items-center gap-2">
                   {!loadingRows && <p aria-live="polite" className="text-sm text-muted-foreground">عدد المواعيد: {visibleCount}</p>}
                   {hasFilters && <Button variant="link" size="sm" onClick={clearFilters}>مسح التصفية</Button>}
                 </div>
               </div>
+
+              {dates.some((d) => groups.get(d)?.some((a) => conflicts.has(a.id))) && <p role="alert" className="rounded-md border border-destructive/50 p-3 text-sm text-destructive">
+                تعارض في التوقيت: {dates.flatMap((d) => groups.get(d) ?? []).filter((a) => conflicts.has(a.id)).map((a) => `${a.title} (${a.date}، ${a.time})`).join("، ")}
+              </p>}
+
+              {view === "month" && !explicitRange && !loadingRows && <div className="grid grid-cols-7 gap-1 text-center text-xs">
+                {["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"].map((d) => <span key={d} className="truncate text-muted-foreground">{d}</span>)}
+                {dates.map((d, i) => {
+                  const rows = groups.get(d) ?? []
+                  return <button key={d} type="button" style={i ? undefined : { gridColumnStart: parseCalendarDate(d).getDay() + 1 }}
+                    aria-label={`${fullDate.format(parseCalendarDate(d))}، عدد المواعيد ${rows.length}`}
+                    onClick={() => { chooseCalendarDate(d); chooseView("day") }}
+                    className={`flex min-h-14 flex-col items-center gap-1 rounded-md border p-1 ${d === today ? "border-primary bg-primary/10" : ""}`}>
+                    <span>{Number(d.slice(8))}</span>
+                    {rows.length > 0 && <span className={`rounded-full px-1.5 ${rows.some((a) => conflicts.has(a.id)) ? "bg-destructive text-white" : "bg-primary text-primary-foreground"}`}>{rows.length}</span>}
+                  </button>
+                })}
+              </div>}
 
               {loadingRows ? <p role="status" className="rounded-xl border bg-card p-5 text-muted-foreground">جارٍ استرجاع المواعيد…</p>
                 : visibleCount === 0 ? <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-card p-6 text-center">
@@ -171,7 +201,7 @@ export default function AgendaPage() {
                   <Button variant={hasFilters ? "outline" : "default"} onClick={() => hasFilters ? clearFilters() : setFormDate(selectedDate)}>{hasFilters ? "مسح التصفية" : "إضافة موعد"}</Button>
                 </div> : dates.filter((date) => groups.has(date)).map((date) => (
                   <section key={date} aria-label={fullDate.format(parseCalendarDate(date))} className="space-y-2">
-                    {(view === "week" || explicitRange) && <h3 className="font-medium text-primary">{fullDate.format(parseCalendarDate(date))}</h3>}
+                    {(view !== "day" || explicitRange) && <h3 className="font-medium text-primary">{fullDate.format(parseCalendarDate(date))}</h3>}
                     <AppointmentList appointments={groups.get(date) ?? []} selectedDate={date} />
                   </section>
                 ))}

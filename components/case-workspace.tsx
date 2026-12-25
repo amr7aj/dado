@@ -2,10 +2,10 @@
 
 import { latinDigits } from "@/lib/display-numbers"
 import { useEffect, useState } from "react"
-import { CalendarDays, Clock3, Files, FolderOpen, ReceiptText, X } from "lucide-react"
+import { CalendarDays, Clock3, Files, FolderOpen, ReceiptText, ListChecks, NotebookPen } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
+import { CaseTasks, CaseSessionForm, CaseNotes } from "@/components/case-quick"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CaseAttachments } from "@/components/case-attachments"
 import { CasePayments } from "@/components/case-payments"
@@ -17,13 +17,13 @@ import type { CaseAttachment } from "@/lib/case-attachments"
 import type { Appointment, Case, CaseDecision, LawyerProfile, Task } from "@/lib/types"
 import type { Billing, Payment } from "@/lib/case-money"
 
-export type CaseTab = "overview" | "timeline" | "files" | "payments"
+export type CaseTab = "overview" | "timeline" | "files" | "payments" | "tasks" | "notes"
 const panel = "mt-2 min-w-0 data-[state=inactive]:hidden"
 function showDate(date: string) { return parseCalendarDate(date).toLocaleDateString("ar-SY-u-nu-latn", { dateStyle: "medium" }) }
 
-export function CaseWorkspace({ record, cases, appointments, tasks, profile, initialTab, onAddDecision, onClose }: {
+export function CaseWorkspace({ record, cases, appointments, tasks, profile, initialTab, onAddDecision }: {
   record: Case; cases: Case[]; appointments: Appointment[]; tasks: Task[]
-  profile: LawyerProfile | null; initialTab: CaseTab; onAddDecision: (decision: CaseDecision) => Promise<boolean>; onClose: () => void
+  profile: LawyerProfile | null; initialTab: CaseTab; onAddDecision: (decision: CaseDecision) => Promise<boolean>
 }) {
   const [files, setFiles] = useState<CaseAttachment[] | null>(null)
   const [ledger, setLedger] = useState<{ billing: Billing | null; payments: Payment[] } | null>(null)
@@ -52,20 +52,23 @@ export function CaseWorkspace({ record, cases, appointments, tasks, profile, ini
 
   const timeline = caseTimeline(record,cases,appointments,tasks,files ?? [],ledger?.payments ?? [])
   const linked = exactCaseAppointments(record,cases,appointments)
-  return <Dialog open onOpenChange={(open) => { if (!open) onClose() }}>
-    <DialogContent dir="rtl" showCloseButton={false} className="max-h-[90dvh] w-full min-w-0 overflow-y-auto p-4 sm:max-w-4xl sm:p-6">
-      <DialogHeader className="relative min-w-0 border-b pb-3 pe-12 text-start">
-        <p className="text-xs font-medium text-muted-foreground">ملف القضية <bdi>{latinDigits(record.caseNumber)}</bdi></p>
-        <DialogTitle className="break-words text-xl">{record.name}</DialogTitle>
-        <DialogDescription className="break-words">{record.clientName} · {record.court}</DialogDescription>
-        <Button type="button" variant="ghost" size="icon" className="absolute end-0 top-0 size-11" aria-label="إغلاق ملف القضية" onClick={onClose}><X aria-hidden className="size-4" /></Button>
-      </DialogHeader>
+  const next = [...linked].filter((e) => e.status === "scheduled" && e.date >= officeDate()).sort((a, b) => a.date.localeCompare(b.date) || a.time.localeCompare(b.time))[0]
+  return <article className="min-w-0">
+      <header className="mb-4 border-b-2 border-primary pb-4">
+        <p className="text-sm text-muted-foreground">ملف القضية <bdi>{latinDigits(record.caseNumber)}</bdi></p>
+        <h1 className="break-words text-2xl font-bold">{record.name}</h1>
+        <p className="break-words text-sm">الموكل: {record.clientName}، المحكمة: {record.court}</p>
+        <p className="mt-2 flex flex-wrap items-center gap-2 text-sm"><Badge variant="secondary">{record.status}</Badge>
+          {next ? <span>الإجراء القادم: {next.title}، {showDate(next.date)} <bdi>{next.time}</bdi></span> : <span className="text-muted-foreground">لا يوجد موعد قادم مرتبط</span>}</p>
+      </header>
       <Tabs defaultValue={initialTab} dir="rtl" activationMode="manual">
-        <TabsList aria-label="أقسام ملف القضية" className="grid h-auto w-full grid-cols-2 sm:grid-cols-4">
-          <TabsTrigger value="overview" className="min-h-11"><FolderOpen aria-hidden /> الملف</TabsTrigger>
-          <TabsTrigger value="timeline" className="min-h-11"><Clock3 aria-hidden /> التسلسل الزمني</TabsTrigger>
-          <TabsTrigger value="files" className="min-h-11"><Files aria-hidden /> الأرشيف</TabsTrigger>
-          <TabsTrigger value="payments" className="min-h-11"><ReceiptText aria-hidden /> الدفعات</TabsTrigger>
+        <TabsList aria-label="أقسام ملف القضية" className="grid h-auto w-full grid-cols-2 sm:grid-cols-6">
+          <TabsTrigger value="overview" className="min-h-11"><FolderOpen aria-hidden /> نظرة عامة</TabsTrigger>
+          <TabsTrigger value="timeline" className="min-h-11"><Clock3 aria-hidden /> الجلسات</TabsTrigger>
+          <TabsTrigger value="tasks" className="min-h-11"><ListChecks aria-hidden /> المهام والمهل</TabsTrigger>
+          <TabsTrigger value="files" className="min-h-11"><Files aria-hidden /> المستندات</TabsTrigger>
+          <TabsTrigger value="payments" className="min-h-11"><ReceiptText aria-hidden /> الأتعاب</TabsTrigger>
+          <TabsTrigger value="notes" className="min-h-11"><NotebookPen aria-hidden /> الملاحظات</TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className={panel}>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -84,6 +87,7 @@ export function CaseWorkspace({ record, cases, appointments, tasks, profile, ini
           {record.notes && <section className="mt-4 rounded-lg border p-3"><h3 className="font-semibold">ملاحظات الملف</h3><p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{record.notes}</p></section>}
         </TabsContent>
         <TabsContent value="timeline" className={panel}>
+          <CaseSessionForm record={record} />
           <details className="mb-4 rounded-lg border p-3">
             <summary className="cursor-pointer font-semibold">تسجيل قرار</summary>
             <form onSubmit={saveDecision} className="mt-3 space-y-3">
@@ -111,7 +115,8 @@ export function CaseWorkspace({ record, cases, appointments, tasks, profile, ini
            ledger ? <CasePayments record={record} profile={profile} data={ledger} onChange={setLedger} /> :
             <p role="status" className="text-sm text-muted-foreground">تحميل سجل الدفعات…</p>}
         </TabsContent>
+        <TabsContent value="tasks" className={panel}><CaseTasks record={record} /></TabsContent>
+        <TabsContent value="notes" forceMount className={panel}><CaseNotes record={record} /></TabsContent>
       </Tabs>
-    </DialogContent>
-  </Dialog>
+  </article>
 }

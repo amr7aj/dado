@@ -27,3 +27,16 @@ export function groupAgenda(items: Appointment[], query: string, status: Appoint
   for (const day of grouped.values()) day.sort((a, b) => a.time.localeCompare(b.time) || a.title.localeCompare(b.title))
   return grouped
 }
+
+export function agendaMonth(key: string) {
+  const date = parseCalendarDate(key)
+  const days = new Date(date.getFullYear(), date.getMonth() + 1, 0).getDate()
+  return Array.from({ length: days }, (_, i) => `${key.slice(0, 8)}${String(i + 1).padStart(2, "0")}`)
+}
+
+/** المواعيد المجدولة التي تشترك في اليوم والساعة نفسيهما */
+export function conflictIds(items: Appointment[]) {
+  const slots = new Map<string, string[]>()
+  for (const a of items) if (a.status === "scheduled") slots.set(`${a.date} ${a.time}`, [...(slots.get(`${a.date} ${a.time}`) ?? []), a.id])
+  return new Set([...slots.values()].filter((ids) => ids.length > 1).flat())
+}

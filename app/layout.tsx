@@ -5,6 +5,7 @@ import { InstallApp } from "@/components/install-app"
 import { ThemeProvider } from "@/lib/theme-context"
 import "./globals.css"
 import "./motion.css"
+import "./redesign.css"
 import { MahdarOpening } from "@/components/mahdar-opening"
 import { SaveFeedbackLayer } from "@/components/save-feedback"
 
@@ -23,6 +24,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
+      <head>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&display=swap" />
+      </head>
       <body className="antialiased">
         <ThemeProvider>
           <AuthProvider>

@@ -1,9 +1,12 @@
 "use client"
 
+import { officeDate } from "@/lib/deadlines"
+
+import { deskSummary } from "@/lib/desk"
 import { latinDigits } from "@/lib/display-numbers"
 import Link from "next/link"
 import type { ReactNode } from "react"
-import { ArrowDownLeft, BriefcaseBusiness, CalendarDays, CheckSquare, Clock, Users } from "lucide-react"
+import { ArrowDownLeft, CalendarDays, Clock } from "lucide-react"
 import { AnimatedNumber } from "@/components/animated-number"
 import { EmptyAgendaArt } from "@/components/empty-agenda-art"
 
@@ -54,17 +57,20 @@ function Empty({ title, description, href, action, agendaArt = false }: { title:
 export default function DashboardPage() {
   const { clients, getTodayAppointments, getUpcomingAppointments } = useAppointments()
   const { cases, tasks } = useData()
-  const today = dateKey()
+  const today = officeDate()
   const todays = getTodayAppointments()
+  const desk = deskSummary(useAppointments().appointments, tasks)
   const upcoming = getUpcomingAppointments().filter((appointment) => appointment.date > today)
   const openTasks = tasks.filter((task) => task.status !== "completed")
     .sort((a, b) => (a.dueDate || "9999").localeCompare(b.dueDate || "9999"))
   const due = openTasks.filter((task) => task.dueDate && task.dueDate <= today)
+  const overdue = openTasks.filter((task) => task.dueDate && task.dueDate < today).length
+  const legal = openTasks.filter((task) => task.legalDeadline).length
   const tiles = [
-    { tone: "jade", label: "مواعيد اليوم", count: todays.length, href: "/dashboard/agenda", icon: CalendarDays },
-    { tone: "brass", label: "القضايا النشطة", count: cases.filter((record) => record.status === "نشطة").length, href: "/dashboard/cases", icon: BriefcaseBusiness },
-    { tone: "berry", label: "مهام تستحق المتابعة", count: due.length, href: "/dashboard/tasks", icon: CheckSquare },
-    { tone: "blue", label: "الموكّلون", count: clients.length, href: "/dashboard/clients", icon: Users },
+    { label: "مواعيد اليوم", count: todays.length, href: "/dashboard/agenda" },
+    { label: "القضايا النشطة", count: cases.filter((record) => record.status === "نشطة").length, href: "/dashboard/cases" },
+    { label: "مهام تستحق المتابعة", count: due.length, href: "/dashboard/tasks" },
+    { label: "الموكّلون", count: clients.length, href: "/dashboard/clients" },
   ]
   return (
     <div className="min-h-screen">
@@ -74,24 +80,31 @@ export default function DashboardPage() {
         <div className="min-w-0 flex-1">
           <DashboardHeader />
           <main className="mx-auto max-w-[87rem] space-y-5 px-4 pt-4 pb-24 md:space-y-6 md:px-7 md:pt-7 xl:px-9">
-            <section className="mahdar-cover relative overflow-hidden rounded-2xl border px-5 py-6 sm:flex sm:min-h-56 sm:items-end sm:justify-between sm:gap-6 sm:px-8 sm:py-8 xl:min-h-64 xl:p-10">
-              <div className="relative min-w-0">
-                <p className="mb-3 text-xs font-semibold tracking-wide text-[#f4d8a2]">لوحة تحكم المكتب</p>
-                <h1 className="mahdar-date text-(length:--mahdar-headline) leading-[1.25]">{fullDate.format(parseCalendarDate(today))}</h1>
-                <p className="mt-3 max-w-lg text-sm leading-7 text-[#deeee2] sm:text-base">تابع الجلسات والمواعيد والمهام المستحقة، من مساحة عمل واحدة.</p>
+            <section className="flex flex-wrap items-end justify-between gap-3 border-b border-[var(--mahdar-gold)] pb-4">
+              <div className="min-w-0">
+                <h1 className="text-2xl leading-snug">مكتبك اليوم</h1>
+                <p className="mt-1 text-sm leading-6 text-muted-foreground">
+                  {fullDate.format(parseCalendarDate(today))}. مواعيد اليوم: {todays.length}، مهام متأخرة: {overdue}، مهل قانونية مفتوحة: {legal}.
+                </p>
               </div>
-              <Button asChild className="relative mt-5 min-h-11 w-full border border-[#f3d9a1] bg-[#f3d9a1] text-[#0c3329] hover:bg-[#fff0c8] focus-visible:outline-[#f3d9a1] sm:mt-0 sm:w-auto">
-                <Link href="/dashboard/agenda"><CalendarDays aria-hidden size={18} /> فتح الأجندة</Link>
-              </Button>
+              <Button asChild className="min-h-11"><Link href="/dashboard/agenda"><CalendarDays aria-hidden size={18} /> فتح الأجندة</Link></Button>
             </section>
-            <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-              {tiles.map(({ tone, label, count, href, icon: Icon }) => (
-                <Link key={href} href={href} data-tone={tone} className="mahdar-metric mahdar-paper group min-w-0 rounded-xl border bg-card p-3.5 transition-[box-shadow,border-color] hover:border-primary/45 hover:shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="mahdar-metric-icon inline-flex size-8 shrink-0 items-center justify-start"><Icon size={17} aria-hidden /></span>
-                    <span className="rounded px-1 pt-0.5 text-[1.7rem] font-bold leading-none tabular-nums"><AnimatedNumber value={count} /></span>
-                  </div>
-                  <p className="mt-4 text-sm font-semibold leading-5 text-muted-foreground group-hover:text-foreground">{label}</p>
+            <section aria-label="مكتب اليوم" className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2">
+              {[
+                { q: "ماذا لدي اليوم؟", a: `مواعيد: ${desk.todayCount}، مهام مستحقة حتى اليوم: ${due.length}`, href: "/dashboard/agenda" },
+                { q: "الجلسة القادمة", a: desk.nextSession ? `${desk.nextSession.title}، ${desk.nextSession.date} ${desk.nextSession.time}` : "لا جلسات قادمة", href: desk.nextSession ? `/dashboard/agenda?focus=${desk.nextSession.id}` : "/dashboard/agenda" },
+                { q: "المهلة القريبة", a: desk.nextDeadline ? `${desk.nextDeadline.title}، ${desk.nextDeadline.dueDate}` : "لا مهل قادمة", href: desk.nextDeadline ? `/dashboard/tasks?focus=${desk.nextDeadline.id}` : "/dashboard/deadlines" },
+                { q: "المهمة المتأخرة", a: desk.overdue[0] ? `${desk.overdue[0].title}، ${desk.overdue[0].dueDate} (العدد: ${desk.overdue.length})` : "لا مهام متأخرة", href: desk.overdue[0] ? `/dashboard/tasks?focus=${desk.overdue[0].id}` : "/dashboard/tasks" },
+              ].map(({ q, a, href }) => <Link key={q} href={href} className="min-w-0 bg-card p-4 hover:bg-muted">
+                <span className="block text-sm text-muted-foreground">{q}</span>
+                <span className="block break-words font-semibold">{a}</span>
+              </Link>)}
+            </section>
+            <div className="mahdar-ledger">
+              {tiles.map(({ label, count, href }) => (
+                <Link key={href} href={href}>
+                  <span className="text-sm text-muted-foreground">{label}</span>
+                  <span className="text-2xl font-bold tabular-nums"><AnimatedNumber value={count} /></span>
                 </Link>
               ))}
             </div>
@@ -103,7 +116,7 @@ export default function DashboardPage() {
                       <li key={appointment.id} className="grid grid-cols-[auto_1fr] items-start gap-3 px-4 py-3.5 sm:px-5">
                         <bdi dir="ltr" className="rounded-md border bg-muted px-2.5 py-1 text-sm font-semibold tabular-nums">{latinDigits(appointment.time)}</bdi>
                         <div className="min-w-0">
-                          <p className="break-words font-semibold">{appointment.title}</p>
+                          <Link href={`/dashboard/agenda?focus=${encodeURIComponent(appointment.id)}`} className="break-words font-semibold hover:underline">{appointment.title}</Link>
                           <p className="mt-1 break-words text-sm text-muted-foreground">{[appointmentTypes[appointment.type], appointment.clientName, appointment.location].filter(Boolean).join(" · ")}</p>
                         </div>
                       </li>
@@ -117,7 +130,7 @@ export default function DashboardPage() {
                     {openTasks.slice(0, 5).map((task) => (
                       <li key={task.id} className="flex items-start justify-between gap-3 px-4 py-3.5 sm:px-5">
                         <div className="min-w-0">
-                          <p className="break-words font-semibold">{task.title}</p>
+                          <Link href={`/dashboard/tasks?focus=${encodeURIComponent(task.id)}`} className="break-words font-semibold hover:underline">{task.title}</Link>
                           {task.caseName && <p className="mt-1 break-words text-sm text-muted-foreground">{task.caseName}</p>}
                         </div>
                         {task.dueDate && <span className={task.dueDate < today ? "shrink-0 rounded-md bg-destructive/10 px-2 py-1 text-xs font-semibold text-destructive" : "shrink-0 rounded-md bg-muted px-2 py-1 text-xs font-medium text-muted-foreground"}>
@@ -134,7 +147,7 @@ export default function DashboardPage() {
                 {upcoming.slice(0, 5).map((appointment) => <li key={appointment.id} className="flex items-center gap-3 px-4 py-3.5 sm:px-5">
                   <span className="inline-flex size-8 shrink-0 items-center justify-start bg-muted text-muted-foreground"><Clock size={17} aria-hidden /></span>
                   <div className="min-w-0 flex-1">
-                    <p className="break-words font-semibold">{appointment.title}</p>
+                    <Link href={`/dashboard/agenda?focus=${encodeURIComponent(appointment.id)}`} className="break-words font-semibold hover:underline">{appointment.title}</Link>
                     <p className="mt-1 break-words text-sm text-muted-foreground">{shortDate.format(parseCalendarDate(appointment.date))} · <bdi dir="ltr">{latinDigits(appointment.time)}</bdi>{appointment.clientName ? ` · ${appointment.clientName}` : ""}</p>
                   </div>
                 </li>)}

@@ -1,6 +1,6 @@
-import type { Appointment, Case, Client } from "./types"
+import type { Appointment, Case, Client, Task } from "./types"
 
-type SearchKind = "cases" | "clients" | "agenda"
+type SearchKind = "cases" | "clients" | "agenda" | "tasks"
 type SearchRecord = { id: string; kind: SearchKind; title: string; context: string; index: string; titleIndex: string }
 
 export function normalizeSearch(value: string) {
@@ -11,13 +11,14 @@ export function normalizeSearch(value: string) {
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim()
 }
 
-export function buildWorkspaceIndex(cases: Case[], clients: Client[], appointments: Appointment[]): SearchRecord[] {
+export function buildWorkspaceIndex(cases: Case[], clients: Client[], appointments: Appointment[], tasks: Task[] = []): SearchRecord[] {
   const item = (id: string, kind: SearchKind, title: string, context: string, fields: Array<string | undefined>) =>
     ({ id, kind, title, context, titleIndex: normalizeSearch(title), index: normalizeSearch([title, ...fields].join(" ")) })
   return [
     ...cases.map((row) => item(row.id, "cases", row.name, row.caseNumber, [row.caseNumber, row.clientName, row.court])),
     ...clients.map((row) => item(row.id, "clients", row.name, row.phone, [row.phone, row.phone.replace(/\D/g, ""), row.email])),
     ...appointments.map((row) => item(row.id, "agenda", row.title, row.clientName, [row.clientName, row.caseNumber, row.date])),
+    ...tasks.map((row) => item(row.id, "tasks", row.title, row.caseName ?? "", [row.caseName, row.description, row.dueDate])),
   ]
 }
 

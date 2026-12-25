@@ -27,9 +27,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    let initial: Theme = "dark"
+    let initial: Theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
     try {
-      if (localStorage.getItem(themeStorageKey) === "light") initial = "light"
+      const saved = localStorage.getItem(themeStorageKey)
+      if (saved === "light" || saved === "dark") initial = saved
     } catch { /* use the default if storage is unavailable */ }
     applyTheme(initial)
     setThemeState(initial)

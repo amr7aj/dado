@@ -118,7 +118,7 @@ export default function ClientsPage() {
 
             {/* Clients Grid */}
             {filteredClients.length > 0 ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="mahdar-clients grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredClients.map((client) => (
                   <ClientCard
                     key={client.id}
@@ -126,7 +126,7 @@ export default function ClientsPage() {
                     appointmentCount={getClientAppointmentCount(client.id)}
                     onEdit={handleEdit}
                     onDelete={handleDelete}
-                    onViewDetails={handleViewDetails}
+                    onViewDetails={(c) => router.push(`/dashboard/clients/${c.id}`)}
                   />
                 ))}
               </div>

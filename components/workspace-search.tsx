@@ -3,7 +3,7 @@
 import { latinDigits } from "@/lib/display-numbers"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { BriefcaseBusiness, CalendarDays, Search, Users } from "lucide-react"
+import { BriefcaseBusiness, CalendarDays, CheckSquare, Search, Users } from "lucide-react"
 import { useData } from "@/lib/data-context"
 import { useAppointments } from "@/lib/appointments-context"
 import { buildWorkspaceIndex, searchWorkspace } from "@/lib/workspace-search"
@@ -15,18 +15,19 @@ const kinds = {
   cases: { label: "قضية", icon: BriefcaseBusiness },
   clients: { label: "موكّل", icon: Users },
   agenda: { label: "موعد", icon: CalendarDays },
+  tasks: { label: "مهمة", icon: CheckSquare },
 }
 
 export function WorkspaceSearch() {
   const router = useRouter()
-  const { cases } = useData()
+  const { cases, tasks } = useData()
   const { clients, appointments } = useAppointments()
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [cursor, setCursor] = useState(0)
   const inputRef = useRef<HTMLInputElement>(null)
   const listId = "workspace-search-results"
-  const index = useMemo(() => open ? buildWorkspaceIndex(cases, clients, appointments) : [], [open, cases, clients, appointments])
+  const index = useMemo(() => open ? buildWorkspaceIndex(cases, clients, appointments, tasks) : [], [open, cases, clients, appointments, tasks])
   const results = useMemo(() => searchWorkspace(index, query), [index, query])
   const active = Math.min(cursor, Math.max(0, results.length - 1))
 
@@ -41,7 +42,9 @@ export function WorkspaceSearch() {
 
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
-      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== "k") return
+      const slash = event.key === "/" && !(event.target as Element).closest?.("input,textarea,select,[contenteditable=true],[role=dialog]")
+      const commandK = (event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k"
+      if (!slash && !commandK) return
       event.preventDefault()
       setOpen(true)
     }
@@ -66,7 +69,7 @@ export function WorkspaceSearch() {
     }}>
       <DialogHeader className="text-start sm:text-start">
         <DialogTitle>البحث في المكتب</DialogTitle>
-        <DialogDescription>ابحث عن قضية أو موكّل أو موعد.</DialogDescription>
+        <DialogDescription>ابحث عن قضية أو موكّل أو موعد أو مهمة.</DialogDescription>
       </DialogHeader>
       <Input
         ref={inputRef}

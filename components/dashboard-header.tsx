@@ -15,10 +15,12 @@ import {
 import { MahdarMark } from "@/components/mahdar-mark"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { WorkspaceSearch } from "@/components/workspace-search"
+import { ViewToolItems, useViewTools } from "@/components/view-tools"
 import { NotificationBadge } from "@/components/notification-badge"
 
 export function DashboardHeader() {
   const { user, logout } = useAuth()
+  const viewTools = useViewTools()
 
   const getInitials = (name: string) => {
     return name
@@ -72,6 +74,8 @@ export function DashboardHeader() {
               <DropdownMenuItem asChild>
                 <Link href="/dashboard/profile"><User strokeWidth={1.5} className="ml-2 h-4 w-4" />الملف الشخصي</Link>
               </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <ViewToolItems tools={viewTools} />
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={logout}

@@ -1,5 +1,7 @@
 "use client"
 
+import { officeDate } from "@/lib/deadlines"
+
 import { useEffect, useMemo, useState } from "react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
@@ -26,7 +28,7 @@ export function CalendarView({ onDateSelect, selectedDate }: CalendarViewProps) 
     return byDate
   }, [appointments])
   const y = month.getFullYear(), m = month.getMonth()
-  const today = dateKey()
+  const today = officeDate()
   const offset = new Date(y, m, 1).getDay()
   const size = new Date(y, m + 1, 0).getDate()
 

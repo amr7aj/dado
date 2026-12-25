@@ -28,7 +28,7 @@ export function ClientBalances({ clientId }: { clientId: string }) {
       const totals = new Map<Currency, Totals>()
       let configured = 0
       for (let i=0; i<ids.length && !stop; i+=4) {
-        const chunk = await Promise.all(ids.slice(i,i+4).map(readCaseBilling))
+        const chunk = await Promise.all(ids.slice(i,i+4).map(id => readCaseBilling(id)))
         for (const { billing, payments } of chunk) if (billing) {
           configured++
           const t = totals.get(billing.currency) ?? { fee: BigInt(0), paid: BigInt(0) }

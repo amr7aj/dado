@@ -1,5 +1,7 @@
 "use client"
 
+import { officeDate } from "@/lib/deadlines"
+
 import { confirmSave } from "@/lib/save-feedback"
 
 import { useRef, useState, type FormEvent } from "react"
@@ -21,7 +23,7 @@ export function CasePayments({ record, profile, data, onChange }: {
   const [currency, setCurrency] = useState<Currency>(data.billing?.currency ?? "SYP")
   const [fees, setFees] = useState(data.billing ? minorInput(data.billing.fee_minor) : "")
   const [amount, setAmount] = useState("")
-  const [date, setDate] = useState(dateKey)
+  const [date, setDate] = useState(officeDate)
   const [method, setMethod] = useState<PaymentMethod>("cash")
   const [note, setNote] = useState("")
   const [state, setState] = useState("")
@@ -54,7 +56,7 @@ export function CasePayments({ record, profile, data, onChange }: {
   function savePayment(event: FormEvent) {
     event.preventDefault()
     const parsed = parseMinor(amount)
-    if (!data.billing || parsed === null || parsed <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > dateKey()) {
+    if (!data.billing || parsed === null || parsed <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(date) || date > officeDate()) {
       setError("أدخل مبلغاً موجباً وتاريخ دفع لا يتجاوز اليوم."); return
     }
     const selected = data.billing
@@ -102,7 +104,7 @@ export function CasePayments({ record, profile, data, onChange }: {
         <Input dir="ltr" inputMode="decimal" className="min-h-11" value={amount} onChange={(e) => setAmount(e.target.value)} required />
       </label>
       <label className="space-y-1 text-sm">تاريخ الدفع
-        <Input type="date" lang="en-US" className="min-h-11" value={date} onChange={(e) => setDate(e.target.value)} max={dateKey()} required />
+        <Input type="date" lang="en-US" className="min-h-11" value={date} onChange={(e) => setDate(e.target.value)} max={officeDate()} required />
       </label>
       <label className="space-y-1 text-sm">طريقة الدفع
         <select className={field} value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>

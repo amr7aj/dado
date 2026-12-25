@@ -1,12 +1,15 @@
 "use client"
 
+import { officeDate } from "@/lib/deadlines"
+
+import { dateKey } from "@/lib/calendar-date"
 import { parseCalendarDate } from "@/lib/calendar-date"
 import type React from "react"
 
 import Link from "next/link"
 import { useState, useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { DashboardBackground } from "@/components/dashboard-background"
 import { DashboardSidebar } from "@/components/dashboard-sidebar"
 import { DashboardHeader } from "@/components/dashboard-header"
@@ -21,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Plus, CheckCircle2, Circle, Clock, Trash2, Edit, CalendarDays, BriefcaseBusiness } from "lucide-react"
+import { useRecordFocus } from "@/lib/use-record-focus"
 import type { Task } from "@/lib/types"
 
 export default function TasksPage() {
@@ -31,6 +35,10 @@ export default function TasksPage() {
   const [editingTask, setEditingTask] = useState<Task | null>(null)
   const [filterStatus, setFilterStatus] = useState<string>("all")
   const [filterPriority, setFilterPriority] = useState<string>("all")
+
+  const focusId = useSearchParams().get("focus")
+  useRecordFocus(focusId, tasks.some((task) => task.id === focusId))
+  useEffect(() => { if (focusId) { setFilterStatus("all"); setFilterPriority("all") } }, [focusId])
 
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState("")
@@ -95,7 +103,9 @@ export default function TasksPage() {
   }
 
   const filteredTasks = tasks.filter((task) => {
-    if (filterStatus !== "all" && task.status !== filterStatus) return false
+    if (filterStatus === "overdue") {
+      if (task.status === "completed" || !task.dueDate || task.dueDate >= officeDate()) return false
+    } else if (filterStatus !== "all" && task.status !== filterStatus) return false
     if (filterPriority !== "all" && task.priority !== filterPriority) return false
     return true
   })
@@ -251,7 +261,7 @@ export default function TasksPage() {
               </Dialog>
             </OfficePageHero>
 
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
+            <div className="mahdar-kpis grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
               <Card className="p-4 bg-muted/45 border-border">
                 <div className="text-2xl font-bold text-muted-foreground">{stats.total}</div>
                 <div className="text-sm text-muted-foreground">إجمالي المهام</div>
@@ -279,6 +289,7 @@ export default function TasksPage() {
                   <SelectItem value="all">جميع الحالات</SelectItem>
                   <SelectItem value="pending">قيد الانتظار</SelectItem>
                   <SelectItem value="in-progress">قيد التنفيذ</SelectItem>
+                  <SelectItem value="overdue">متأخرة</SelectItem>
                   <SelectItem value="completed">مكتملة</SelectItem>
                 </SelectContent>
               </Select>
@@ -296,7 +307,7 @@ export default function TasksPage() {
               </Select>
             </div>
 
-            <div className="space-y-3">
+            <div className="mahdar-tasks space-y-3">
               {filteredTasks.length === 0 ? (
                 <EmptyState
                   icon={CheckCircle2}
@@ -307,6 +318,8 @@ export default function TasksPage() {
                 filteredTasks.map((task) => (
                   <Card
                     key={task.id}
+                    id={`record-${task.id}`}
+                    tabIndex={-1}
                     className={`p-4 hover:shadow-lg transition-all border-primary/20 bg-card ${getPriorityColor(task.priority)}`}
                   >
                     <div className="flex items-start justify-between gap-4">

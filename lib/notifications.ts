@@ -1,4 +1,5 @@
-import { addCalendarDays, dateKey, daysBetween } from "./calendar-date.ts"
+import { addCalendarDays, dateKey, daysBetween, parseCalendarDate } from "./calendar-date.ts"
+import { officeDate } from "./deadlines.ts"
 import type { Appointment } from "./types"
 
 export interface Notification {
@@ -15,9 +16,10 @@ export interface Notification {
 
 export function generateNotifications(appointments: Appointment[], now = new Date()): Notification[] {
   const notifications: Notification[] = []
-  const today = dateKey(now)
-  const tomorrow = dateKey(addCalendarDays(now, 1))
-  const nextWeek = dateKey(addCalendarDays(now, 7))
+  const today = officeDate(now)
+  const civilDate = parseCalendarDate(today)
+  const tomorrow = dateKey(addCalendarDays(civilDate, 1))
+  const nextWeek = dateKey(addCalendarDays(civilDate, 7))
 
   appointments
     .filter((apt) => apt.status !== "cancelled")

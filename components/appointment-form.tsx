@@ -1,5 +1,7 @@
 "use client"
 
+import { officeDate } from "@/lib/deadlines"
+
 import { latinDigits } from "@/lib/display-numbers"
 import { dateKey } from "@/lib/calendar-date"
 import type React from "react"
@@ -21,9 +23,10 @@ interface AppointmentFormProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   selectedDate?: string
+  clientId?: string
 }
 
-export function AppointmentForm({ open, onOpenChange, selectedDate }: AppointmentFormProps) {
+export function AppointmentForm({ open, onOpenChange, selectedDate, clientId }: AppointmentFormProps) {
   const { addAppointment, clients, addClient } = useAppointments()
   const { cases } = useData()
   const [saving, setSaving] = useState(false)
@@ -32,14 +35,14 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
   const [hasNextAppointment, setHasNextAppointment] = useState(false)
 
   const [formData, setFormData] = useState({
-    clientId: "",
+    clientId: clientId ?? "",
     clientName: "",
     newClientName: "",
     newClientPhone: "",
     newClientEmail: "",
     title: "",
     description: "",
-    date: selectedDate || dateKey(),
+    date: selectedDate || officeDate(),
     time: "09:00",
     type: "court-session" as Appointment["type"],
     location: "",
@@ -118,7 +121,7 @@ export function AppointmentForm({ open, onOpenChange, selectedDate }: Appointmen
       newClientEmail: "",
       title: "",
       description: "",
-      date: selectedDate || dateKey(),
+      date: selectedDate || officeDate(),
       time: "09:00",
       type: "court-session",
       location: "",

@@ -1,5 +1,6 @@
 "use client"
 
+import { AuthShell } from "@/components/auth-shell"
 import type React from "react"
 
 import { useState, useEffect } from "react"
@@ -85,21 +86,7 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8 pb-24 md:px-8">
-      <AuthBackground />
-
-      <Card className="mahdar-auth-paper w-full max-w-xl overflow-hidden rounded-[1.4rem] p-0">
-        <CardHeader className="mahdar-cover relative overflow-hidden gap-2.5 px-5 py-5 text-start sm:px-7 sm:py-6">
-          <MahdarContour />
-          <MahdarMark className="mb-1 size-11 rounded-xl border border-[#91bd9f]/55" />
-          <p className="text-xs font-bold text-[#f4d8a2]">مَحضر | المكتب القانوني</p>
-          <h1 className="text-[clamp(1.6rem,4vw,2.25rem)] font-bold leading-tight text-[#fff9eb]">إنشاء حساب جديد</h1>
-          <CardDescription className="text-sm leading-6 text-[#deeee2]">
-            استخدم بريداً تملك الوصول إليه لتأكيد حسابك.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent className="px-5 pt-1 pb-6 sm:px-7">
+    <AuthShell title="إنشاء حساب جديد" intro="استخدم بريداً تملك الوصول إليه لتأكيد حسابك.">
           {submitted ? <p role="status" className="rounded border border-border p-3 text-sm">إذا كان البريد صالحاً للتسجيل، ستصلك رسالة التأكيد. افتح الرابط فيها لإكمال إنشاء الحساب.</p> : <form onSubmit={handleSubmit} className="space-y-4">
             {!checkingSession && !configured && <p role="status" className="rounded border p-3 text-sm">لم يكتمل ربط قاعدة البيانات بعد.</p>}
             {error && (
@@ -225,8 +212,6 @@ export default function SignupPage() {
               </p>
             </div>
           </form>}
-        </CardContent>
-      </Card>
-    </div>
+        </AuthShell>
   )
 }

@@ -69,6 +69,7 @@ export function DashboardSidebar() {
   const path = usePathname()
   const moreActive = !mobileTabs.some(({ href }) => routeIsActive(path, href))
   return <>
+    <aside className="mahdar-nav mahdar-rail"><WorkspaceNav /></aside>
     <div className="mahdar-mobile-tabs-root">
       <Dialog open={open} onOpenChange={setOpen}>
         <nav className="mahdar-mobile-tabs fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/98" aria-label="التنقل السريع">

@@ -1,5 +1,7 @@
 "use client"
 
+import { useState } from "react"
+import { Button } from "@/components/ui/button"
 import { useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Moon, Settings2, Sun } from "lucide-react"
@@ -16,7 +18,9 @@ import { PushSettings } from "@/components/push-settings"
 import { useTheme } from "@/lib/theme-context"
 
 export default function SettingsPage() {
-  const { user, isLoading } = useAuth()
+  const { user, isLoading, sendReset } = useAuth()
+  const [resetNote, setResetNote] = useState("")
+  const [resetBusy, setResetBusy] = useState(false)
   const router = useRouter()
   const { theme, toggleTheme } = useTheme()
 
@@ -48,6 +52,13 @@ export default function SettingsPage() {
               </CardContent>
             </Card>
             <Card>
+            <CardHeader><CardTitle>كلمة المرور</CardTitle><CardDescription>يصلك رابط التغيير على بريد الحساب.</CardDescription></CardHeader>
+            <CardContent className="space-y-2">
+              <Button variant="outline" disabled={resetBusy || !user.email} onClick={async () => { if (resetBusy) return; setResetBusy(true); setResetNote(""); try { setResetNote(await sendReset(user.email) ? "أُرسل الرابط. تحقّق من بريدك." : "تعذّر الإرسال. حاول لاحقاً.") } catch { setResetNote("تعذّر الإرسال. حاول لاحقاً.") } finally { setResetBusy(false) } }}>{resetBusy ? "جارٍ الإرسال…" : "إرسال رابط التغيير"}</Button>
+              <p role="status" className="text-sm">{resetNote}</p>
+            </CardContent>
+          </Card>
+          <Card>
               <CardHeader><CardTitle>المظهر</CardTitle></CardHeader>
               <CardContent className="flex items-center justify-between gap-4">
                 <Label htmlFor="dark-mode" className="flex items-center gap-2">
@@ -56,6 +67,7 @@ export default function SettingsPage() {
                 <Switch id="dark-mode" checked={theme === "dark"} onCheckedChange={toggleTheme} />
               </CardContent>
             </Card>
+            <Card><CardHeader><CardTitle>تطبيق مَحضر</CardTitle><CardDescription>ثبّت التطبيق للوصول السريع من جهازك.</CardDescription></CardHeader><CardContent><div id="mahdar-install-slot" /></CardContent></Card>
             <PushSettings userId={user.id} />
             <PasskeyEnrollment />
           </div>

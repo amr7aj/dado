@@ -1,5 +1,9 @@
 "use client"
 
+import { officeDate } from "@/lib/deadlines"
+
+import { feesCsv } from "@/lib/finance"
+import { readFinanceRows } from "@/lib/finance-ledger"
 import { useEffect, useMemo, useState } from "react"
 import { Download, FileText } from "lucide-react"
 import { DashboardBackground } from "@/components/dashboard-background"
@@ -24,12 +28,15 @@ export default function ReportsPage() {
   const { user } = useAuth()
   const { appointments } = useAppointments()
   const { tasks } = useData()
+  const { cases } = useData()
   const [kind, setKind] = useState<ReportKind>("week")
-  const [anchor, setAnchor] = useState(() => dateKey())
+  const [anchor, setAnchor] = useState(() => officeDate())
   const [withTitles, setWithTitles] = useState(false)
   const [paymentState, setPaymentState] = useState<PaymentState | null>(null)
   const [reload, setReload] = useState(0)
   const [downloadError, setDownloadError] = useState(false)
+  const [feeBusy, setFeeBusy] = useState(false)
+  const [feeError, setFeeError] = useState(false)
   const period = useMemo(() => makeReportPeriod(kind, anchor), [kind, anchor])
   const owner = user?.id
   const paymentKey = owner && period ? [owner, period.start, period.end, reload].join("|") : null
@@ -138,7 +145,23 @@ export default function ReportsPage() {
               </section>
               <p className="px-1 text-xs leading-6 text-muted-foreground">حالة المهام الحالية، مجمّعة بحسب الاستحقاق. الدفعات بحسب تاريخ قبضها، دون جمع العملات المختلفة.</p>
             </>}
-          </main>
+            <section className="mahdar-paper space-y-3 rounded-xl border bg-card p-4">
+              <h2 className="font-bold">كشف الأتعاب الكامل</h2>
+              <p className="text-sm text-muted-foreground">جميع القضايا حسب سجل الأتعاب والدفعات الفعلي، مع عمود العملة. لا يجمع العملات ولا المبالغ القديمة بلا عملة. يحتوي أسماء الموكلين؛ احفظه بأمان.</p>
+              {feeError && <p role="alert" className="text-destructive">تعذر تحميل الكشف الكامل؛ لم يُنزّل كشف ناقص.</p>}
+              <Button variant="outline" disabled={!cases.length || feeBusy} onClick={async () => {
+                if (feeBusy) return
+                setFeeBusy(true); setFeeError(false)
+                try {
+                  const rows = await readFinanceRows(cases)
+                  const url = URL.createObjectURL(new Blob([feesCsv(rows)], { type: "text/csv;charset=utf-8" }))
+                  const link = Object.assign(document.createElement("a"), { href: url, download: "Mahdar-fees.csv" })
+                  document.body.appendChild(link)
+                  try { link.click() } finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 15_000) }
+                } catch { setFeeError(true) } finally { setFeeBusy(false) }
+              }}>{feeBusy ? "جارٍ جلب سجل الأتعاب…" : "تنزيل كشف الأتعاب (CSV)"}</Button>
+            </section>
+        </main>
         </div>
       </div>
     </div>

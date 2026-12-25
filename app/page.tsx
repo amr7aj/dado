@@ -1,5 +1,6 @@
 "use client"
 
+import { AuthShell } from "@/components/auth-shell"
 import type React from "react"
 
 import { useState, useEffect } from "react"
@@ -64,36 +65,7 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="grid min-h-screen items-center px-4 py-8 pb-24 md:px-8 lg:py-12">
-      <AuthBackground />
-
-      <div className="mx-auto grid w-full mahdar-auth-paper max-w-6xl items-stretch overflow-hidden rounded-2xl border bg-card lg:min-h-[36rem] lg:grid-cols-[1.05fr_1fr]">
-      <section className="mahdar-cover relative hidden min-w-0 overflow-hidden flex-col items-start justify-between px-10 py-10 lg:flex xl:px-12">
-        <MahdarContour />
-        <MahdarMark className="size-14 rounded-xl border border-[#91bd9f]/55" />
-        <div>
-          <p className="mb-3 text-sm font-semibold text-[#f4d8a2]">مساحة المكتب القانوني</p>
-          <p className="text-[clamp(3.2rem,7vw,5.25rem)] font-bold leading-tight">مَحضر</p>
-          <p className="mt-4 max-w-sm text-base font-medium leading-8 text-[#deeee2]">ملفات القضايا، مواعيد الجلسات، ومهام المتابعة. كل ما يحتاجه يوم المكتب في مكان واحد.</p>
-        </div>
-        <div className="mt-8 flex w-full flex-wrap gap-2 border-t border-[#8cb59d]/45 pt-5 text-xs font-semibold text-[#f9f2d9]">
-          <span className="rounded-full border border-[#8cb59d]/45 bg-[#0a332b]/70 px-3 py-2">ملفات القضايا</span>
-          <span className="rounded-full border border-[#8cb59d]/45 bg-[#0a332b]/70 px-3 py-2">جلسات المحكمة</span>
-          <span className="rounded-full border border-[#8cb59d]/45 bg-[#0a332b]/70 px-3 py-2">متابعة المكتب</span>
-        </div>
-      </section>
-      <Card className="w-full justify-center rounded-none border-0 !shadow-none px-2 py-7 sm:px-7 lg:py-8">
-        <CardHeader className="gap-3 text-start">
-          <MahdarMark className="mb-1 size-13 lg:hidden" />
-          <p className="inline-flex w-fit items-center gap-2 rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground"><span className="size-1.5 rounded-full bg-current" aria-hidden /> بوابة المكتب</p>
-          <h1 className="text-(length:--mahdar-headline) font-bold leading-tight text-foreground">الدخول إلى مَحضر</h1>
-          <CardDescription className="text-sm leading-6 sm:text-base">
-            تابع مواعيد الجلسات والقضايا والمهام من مكان واحد
-          </CardDescription>
-
-        </CardHeader>
-
-        <CardContent>
+    <AuthShell title="الدخول إلى مَحضر" intro="أدخل بريدك وكلمة المرور لمتابعة عمل المكتب.">
           <form onSubmit={handleSubmit} aria-busy={isLoading || enteringOffice} className={styles.signInForm + " space-y-4 sm:space-y-5"}>
             {!checkingSession && !configured && <p role="status" className="rounded border border-border p-3 text-sm">لم يكتمل ربط قاعدة البيانات بعد.</p>}
             {error && (
@@ -178,9 +150,6 @@ export default function LoginPage() {
           <PasskeySignIn disabled={isLoading || enteringOffice || checkingSession || recovering || !configured} onPendingChange={setPasskeyPending} />
           <p role="status" className="sr-only">{enteringOffice ? "تم تسجيل الدخول. جارٍ فتح لوحة المكتب." : isLoading ? "جارٍ التحقق من بيانات الدخول." : ""}</p>
           <Link href="/forgot-password" className="mt-4 block text-center text-sm underline">نسيت كلمة المرور؟</Link>
-        </CardContent>
-      </Card>
-      </div>
-    </main>
+        </AuthShell>
   )
 }

@@ -1,5 +1,6 @@
 "use client"
 
+import { AuthShell } from "@/components/auth-shell"
 import { useState, type FormEvent } from "react"
 import Link from "next/link"
 import { useAuth } from "@/lib/auth-context"
@@ -26,8 +27,7 @@ export default function PasswordPage() {
     } else setMessage("تعذّر إكمال الطلب. حاول مجدداً.")
   }
 
-  return <main className="mx-auto mt-12 max-w-md space-y-4 rounded-lg border bg-card p-6">
-    <h1 className="text-xl font-bold">تعيين كلمة مرور جديدة</h1>
+  return <AuthShell title="تعيين كلمة مرور جديدة" intro="اختر كلمة مرور لا تستخدمها في موقع آخر.">
     {!isLoading && !available && <p role="status">افتح رابط الاستعادة الصالح المرسل إلى بريدك أولاً.</p>}
     <form onSubmit={submit} className="space-y-4">
       <Label htmlFor="value">كلمة مرور جديدة (8 أحرف على الأقل)</Label>
@@ -36,5 +36,5 @@ export default function PasswordPage() {
     </form>
     {message && <p role="status">{message}</p>}
     <Link href="/" className="block text-sm underline">العودة لتسجيل الدخول</Link>
-  </main>
+  </AuthShell>
 }

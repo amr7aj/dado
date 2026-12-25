@@ -10,14 +10,16 @@ function client() {
   return instance
 }
 
-export async function readCaseBilling(caseId: string): Promise<{ billing: Billing | null; payments: Payment[] }> {
+export async function readCaseBilling(caseId: string, signal?: AbortSignal): Promise<{ billing: Billing | null; payments: Payment[] }> {
   const db = client()
   const payments: Payment[] = []
-  const billingRead = db.from(BILLING).select("case_id,currency,fee_minor").eq("case_id", caseId).maybeSingle()
+  const billingQuery = db.from(BILLING).select("case_id,currency,fee_minor").eq("case_id", caseId)
+  const billingRead = (signal ? billingQuery.abortSignal(signal) : billingQuery).maybeSingle()
   const paymentRead = async () => {
     for (let offset = 0;; offset += 200) {
-      const { data, error } = await db.from(PAYMENTS).select(PAYMENT_COLUMNS).eq("case_id", caseId)
+      const query = db.from(PAYMENTS).select(PAYMENT_COLUMNS).eq("case_id", caseId)
         .order("paid_on", { ascending: false }).order("id").range(offset, offset + 199)
+      const { data, error } = await (signal ? query.abortSignal(signal) : query)
       if (error) throw error
       payments.push(...data as Payment[])
       if (data.length < 200) break

@@ -1,5 +1,6 @@
 "use client"
 
+import { officeDate } from "@/lib/deadlines"
 import { latinDigits } from "@/lib/display-numbers"
 import { parseCalendarDate } from "@/lib/calendar-date"
 import type React from "react"
@@ -26,7 +27,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useAppointments } from "@/lib/appointments-context"
-import { CaseWorkspace, type CaseTab } from "@/components/case-workspace"
+import { sortCases, type CaseSort } from "@/lib/case-sort"
 import type { Case } from "@/lib/types"
 
 export default function CasesPage() {
@@ -43,7 +44,14 @@ export default function CasesPage() {
   const focused = !!focusId && dismissedFocus !== focusId && cases.some((row) => row.id === focusId)
   const shownFilters = focused ? emptyDeskFilters : filters
   const shownQuery = focused ? "" : query
-  const visibleCases = useMemo(() => filterCases(cases, shownFilters, shownQuery), [cases, shownFilters, shownQuery])
+  const [sort, setSort] = useState<CaseSort>("saved")
+  const [view, setView] = useState<"cards" | "list">("cards")
+  useEffect(() => { try { if (localStorage.getItem("mahdar-cases-view") === "list") setView("list") } catch {} }, [])
+  const chooseView = (next: "cards" | "list") => { setView(next); try { localStorage.setItem("mahdar-cases-view", next) } catch {} }
+  const visibleCases = useMemo(() => {
+    const today = officeDate()
+    return sortCases(filterCases(cases, shownFilters, shownQuery), sort, today)
+  }, [cases, shownFilters, shownQuery, sort])
   const optionCourts = useMemo(() => courtOptions(cases), [cases])
   const optionClients = useMemo(() => clientOptions(clients), [clients])
   const hasFilters = !!shownQuery.trim() || countDeskFilters(shownFilters) > 0
@@ -65,12 +73,11 @@ export default function CasesPage() {
     applyFilters(emptyDeskFilters)
   }
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false)
-  const [workspace, setWorkspace] = useState<{ id: string; tab: CaseTab } | null>(null)
   const openId = useSearchParams().get("open")
   const knownOpen = !!openId && cases.some(row => row.id === openId)
   useEffect(() => {
-    if (knownOpen && openId) setWorkspace({ id: openId, tab: "overview" })
-  }, [openId, knownOpen])
+    if (knownOpen && openId) router.replace(`/dashboard/cases/${openId}`)
+  }, [openId, knownOpen, router])
   const [deleteError, setDeleteError] = useState("")
   const [editingCase, setEditingCase] = useState<Case | null>(null)
   const [formData, setFormData] = useState({
@@ -88,14 +95,26 @@ export default function CasesPage() {
     notes: "",
   })
 
+  const newClientId = searchParams.get("newClient")
+  useEffect(() => {
+    if (!newClientId) return
+    const selected = clients.find(c => c.id === newClientId)
+    if (!selected) return
+    setEditingCase(null)
+    setFormData(previous => ({ ...previous, clientId: selected.id, clientName: selected.name }))
+    setIsAddDialogOpen(true)
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete("newClient")
+    router.replace(`/dashboard/cases${params.size ? `?${params}` : ""}`, {scroll:false})
+  }, [newClientId, clients, router, searchParams])
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState("")
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (saving) return
     setSaveError("")
-    if (!formData.clientId || !formData.name.trim() || !formData.caseNumber.trim()) {
-      setSaveError("أدخل اسم القضية ورقمها واختر الموكّل.")
+    if (!formData.clientId || !formData.name.trim() || !formData.caseNumber.trim() || !formData.court.trim()) {
+      setSaveError("أدخل اسم القضية ورقمها والمحكمة واختر الموكّل.")
       return
     }
     setSaving(true)
@@ -157,7 +176,6 @@ export default function CasesPage() {
   }
 
   const activeCases = cases.filter((c) => c.status === "نشطة").length
-  const workspaceCase = cases.find((record) => record.id === workspace?.id)
   const scheduledCases = cases.filter((record) => record.nextSessionDate).length
 
   return (
@@ -203,12 +221,12 @@ export default function CasesPage() {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
-                        <Label>نوع القضية</Label>
+                        <Label htmlFor="case-type">نوع القضية</Label>
                         <Select
                           value={formData.type}
                           onValueChange={(value: Case["type"]) => setFormData({ ...formData, type: value })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="case-type">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -223,12 +241,12 @@ export default function CasesPage() {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label>الحالة</Label>
+                        <Label htmlFor="case-status">الحالة</Label>
                         <Select
                           value={formData.status}
                           onValueChange={(value: Case["status"]) => setFormData({ ...formData, status: value })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="case-status">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -242,7 +260,7 @@ export default function CasesPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>العميل</Label>
+                      <Label htmlFor="case-client">العميل</Label>
                       <Select
                         value={formData.clientId}
                         onValueChange={(value) => {
@@ -250,7 +268,7 @@ export default function CasesPage() {
                           setFormData({ ...formData, clientId: value, clientName: client?.name || "" })
                         }}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="case-client">
                           <SelectValue placeholder="اختر العميل" />
                         </SelectTrigger>
                         <SelectContent>
@@ -264,8 +282,8 @@ export default function CasesPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>المحكمة</Label>
-                      <Input
+                      <Label htmlFor="case-court">المحكمة</Label>
+                      <Input id="case-court"
                         required
                         value={formData.court}
                         onChange={(e) => setFormData({ ...formData, court: e.target.value })}
@@ -274,16 +292,16 @@ export default function CasesPage() {
 
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
-                        <Label>تاريخ الجلسة القادمة</Label>
-                        <Input
+                        <Label htmlFor="case-next-date">تاريخ الجلسة القادمة</Label>
+                        <Input id="case-next-date"
                           type="date" lang="en-US"
                           value={formData.nextSessionDate}
                           onChange={(e) => setFormData({ ...formData, nextSessionDate: e.target.value })}
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label>وقت الجلسة</Label>
-                        <Input
+                        <Label htmlFor="case-next-time">وقت الجلسة</Label>
+                        <Input id="case-next-time"
                           type="time" lang="en-US"
                           value={formData.nextSessionTime}
                           onChange={(e) => setFormData({ ...formData, nextSessionTime: e.target.value })}
@@ -292,8 +310,8 @@ export default function CasesPage() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>ملاحظات</Label>
-                      <Textarea
+                      <Label htmlFor="case-notes">ملاحظات</Label>
+                      <Textarea id="case-notes"
                         value={formData.notes}
                         onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                         rows={3}
@@ -311,7 +329,7 @@ export default function CasesPage() {
               </Dialog>
             </OfficePageHero>
 
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+            <div className="mahdar-kpis grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
               <Card className="p-6 bg-primary/8 border-primary/22">
                 <div className="flex items-center justify-between">
                   <div>
@@ -352,9 +370,19 @@ export default function CasesPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <p aria-live="polite" className="text-sm text-muted-foreground">عدد النتائج: {visibleCases.length}</p>
                 {hasFilters && <Button variant="link" size="sm" onClick={clearFilters}>مسح التصفية</Button>}
+                <div className="ms-auto flex flex-wrap items-center gap-2">
+                  <select aria-label="ترتيب القضايا" value={sort} onChange={(e) => setSort(e.target.value as CaseSort)} className="min-h-11 rounded-md border border-input bg-card px-3 text-sm">
+                    <option value="saved">الترتيب المحفوظ</option>
+                    <option value="session">أقرب جلسة</option>
+                    <option value="name">اسم القضية</option>
+                  </select>
+                  {(["cards", "list"] as const).map((v) => (
+                    <Button key={v} type="button" size="sm" className="min-h-11" variant={view === v ? "default" : "outline"} aria-pressed={view === v} onClick={() => chooseView(v)}>{v === "cards" ? "بطاقات" : "قائمة"}</Button>
+                  ))}
+                </div>
               </div>
             </section>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className={view === "list" ? "mahdar-cases mahdar-ledger grid grid-cols-1" : "mahdar-cases grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3"}>
               {visibleCases.map((caseItem) => (
                 <Card
                   key={caseItem.id}
@@ -392,7 +420,7 @@ export default function CasesPage() {
                     </div>
 
                     <Button type="button" className="min-h-11 w-full"
-                      onClick={() => setWorkspace({ id: caseItem.id, tab: "overview" })}>
+                      onClick={() => router.push(`/dashboard/cases/${caseItem.id}`)}>
                       <FolderOpen aria-hidden className="size-4" /> فتح ملف القضية
                     </Button>
                     <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
@@ -401,7 +429,7 @@ export default function CasesPage() {
                       <Pencil aria-hidden className="size-4" /> تعديل
                     </Button>
                     <Button type="button" variant="outline" className="min-h-10 flex-1"
-                      onClick={() => setWorkspace({ id: caseItem.id, tab: "files" })}>
+                      onClick={() => router.push(`/dashboard/cases/${caseItem.id}?tab=files`)}>
                       <Paperclip aria-hidden className="size-4" /> المرفقات
                     </Button>
                     <Button
@@ -426,9 +454,6 @@ export default function CasesPage() {
             </div>
 
             {deleteError && <p role="alert" className="rounded border border-destructive/30 p-3 text-sm text-destructive">{deleteError}</p>}
-            {workspace && workspaceCase && <CaseWorkspace key={workspaceCase.id} record={workspaceCase}
-              cases={cases} appointments={appointments} tasks={tasks} profile={profile}
-              initialTab={workspace.tab} onAddDecision={entry => updateCase(workspaceCase.id, { decisions: [...(workspaceCase.decisions ?? []), entry] })} onClose={() => setWorkspace(null)} />}
 
             {!visibleCases.length && !!cases.length && <Card className="space-y-3 p-6 text-center">
               <p>ما في قضايا بتطابق البحث والتصفية.</p>

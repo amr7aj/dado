@@ -23,3 +23,7 @@ export function officeDate(date = new Date()) {
 export function deadlineLabel(remaining: number) {
   return remaining === 0 ? "اليوم آخر يوم" : remaining < 0 ? `تجاوز الموعد بـ ${-remaining} يوم` : `المتبقي: ${remaining} يوم`
 }
+
+export function officeTime(date = new Date()) {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Damascus", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(date)
+}

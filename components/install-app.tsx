@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation"
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { Download, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -15,6 +16,15 @@ export function InstallApp() {
   const [install, setInstall] = useState<InstallEvent | null>(null)
   const [standalone, setStandalone] = useState(true)
   const [instructions, setInstructions] = useState(false)
+  const [settingsSlot, setSettingsSlot] = useState<HTMLElement | null>(null)
+  useEffect(() => {
+    if (pathname !== "/dashboard/settings") { setSettingsSlot(null); setInstructions(false); return }
+    const refresh = () => setSettingsSlot(document.getElementById("mahdar-install-slot"))
+    refresh()
+    const observer = new MutationObserver(refresh)
+    observer.observe(document.body, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [pathname])
 
   useEffect(() => {
     const mode = window.matchMedia("(display-mode: standalone)")
@@ -57,7 +67,9 @@ export function InstallApp() {
   }
 
   if (standalone) return null
-  return <aside className={"fixed left-3 z-30 max-w-[calc(100%-1.5rem)] " + (pathname.startsWith("/dashboard") ? "mahdar-install-workspace" : "bottom-3")}>
+  const inWorkspace = pathname.startsWith("/dashboard")
+  if (inWorkspace && (pathname !== "/dashboard/settings" || !settingsSlot)) return null
+  const content = <aside className={inWorkspace ? "space-y-2" : "mx-auto max-w-xs px-4 pb-4 text-center"}>
     {instructions && <div className="relative mb-2 max-w-xs space-y-2 rounded-lg border bg-card p-4 text-sm shadow-lg">
       <Button type="button" aria-label="إغلاق" variant="ghost" size="icon" className="absolute left-1 top-1" onClick={() => setInstructions(false)}><X size={15} /></Button>
       <p className="font-semibold">تثبيت مَحضر</p>
@@ -69,4 +81,5 @@ export function InstallApp() {
       <Download size={16} aria-hidden="true" /> تثبيت التطبيق
     </Button>
   </aside>
+  return inWorkspace && settingsSlot ? createPortal(content, settingsSlot) : content
 }

@@ -1,5 +1,8 @@
 "use client"
 
+import { deskSummary } from "@/lib/desk"
+import { useData } from "@/lib/data-context"
+import Link from "next/link"
 import { useEffect } from "react"
 import { useAuth } from "@/lib/auth-context"
 import { useRouter } from "next/navigation"
@@ -18,6 +21,7 @@ export default function NotificationsPage() {
   const { user, isLoading } = useAuth()
   const router = useRouter()
   const { appointments } = useAppointments()
+  const { tasks } = useData()
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -36,7 +40,9 @@ export default function NotificationsPage() {
     )
   }
 
-  const allNotifications = generateNotifications(appointments)
+  const now = new Date()
+  const desk = deskSummary(appointments, tasks, now)
+  const allNotifications = generateNotifications(appointments, now)
   const todayNotifications = allNotifications.filter((n) => n.type === "today")
   const tomorrowNotifications = allNotifications.filter((n) => n.type === "tomorrow")
   const upcomingNotifications = allNotifications.filter((n) => n.type === "upcoming")
@@ -53,10 +59,10 @@ export default function NotificationsPage() {
           <DashboardHeader />
 
           <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 p-4 sm:p-6 lg:p-8">
-            <OfficePageHero title="التنبيهات" eyebrow="مواعيد تستدعي انتباهك" description="راجع المواعيد الفائتة واليوم والأيام المقبلة." icon={Bell} tone="rose" />
+            <OfficePageHero title="التنبيهات" eyebrow="مواعيد تستدعي انتباهك" description="راجع المواعيد والمهام والمهل المتأخرة أو القريبة." icon={Bell} tone="rose" />
 
-            {allNotifications.length === 0 ? (
-              <EmptyState icon={Bell} title="لا توجد تنبيهات" description="لا توجد مواعيد تستدعي التنبيه الآن. تظهر التنبيهات هنا عند اقتراب الجلسات والمواعيد." />
+            {allNotifications.length === 0 ? (desk.overdue.length || desk.dueSoon.length ? null :
+              <EmptyState icon={Bell} title="لا توجد تنبيهات" description="لا توجد مواعيد أو مهام أو مهل تستدعي التنبيه الآن." />
             ) : (
               <Tabs defaultValue="all" className="space-y-6">
                 <TabsList className="h-auto max-w-full flex-wrap justify-start gap-1 bg-card border border-border">
@@ -125,7 +131,11 @@ export default function NotificationsPage() {
                 )}
               </Tabs>
             )}
-          </main>
+            {[desk.overdue, desk.dueSoon].map((list, i) => list.length > 0 && <section key={i} className="mt-6">
+            <h2 className="mb-2 font-semibold text-primary">{i ? "مهام ومهل خلال سبعة أيام" : "مهام ومهل متأخرة"}</h2>
+            <ul className="divide-y rounded-lg border">{list.map((t) => <li key={t.id}><Link href={`/dashboard/tasks?focus=${t.id}`} className="flex min-h-11 flex-wrap justify-between gap-2 p-3 hover:bg-muted"><span className="break-words">{t.title}</span><span className="text-sm text-muted-foreground">{t.dueDate}</span></Link></li>)}</ul>
+          </section>)}
+        </main>
         </div>
       </div>
     </div>
