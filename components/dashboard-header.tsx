@@ -4,7 +4,7 @@ import { SectionNav } from "@/components/section-nav"
 import Link from "next/link"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
-import { ChevronDown, LogOut, User } from "lucide-react"
+import { ChevronDown, Download, LogOut, User } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -74,6 +74,9 @@ export function DashboardHeader() {
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
                 <Link href="/dashboard/profile"><User strokeWidth={1.5} className="ml-2 h-4 w-4" />الملف الشخصي</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/dashboard/settings#mahdar-install-slot"><Download strokeWidth={1.5} className="ml-2 h-4 w-4" />تثبيت التطبيق</Link>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <ViewToolItems tools={viewTools} />

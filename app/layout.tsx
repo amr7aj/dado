@@ -1,5 +1,6 @@
 import type React from "react"
-import type { Metadata } from "next"
+import type { Metadata, Viewport } from "next"
+import { INSTALL_BOOTSTRAP } from "@/lib/pwa-install"
 import { AuthProvider } from "@/lib/auth-context"
 import { InstallApp } from "@/components/install-app"
 import { ThemeProvider } from "@/lib/theme-context"
@@ -9,6 +10,8 @@ import "./redesign.css"
 import "./atelier.css"
 import { MahdarOpening } from "@/components/mahdar-opening"
 import { SaveFeedbackLayer } from "@/components/save-feedback"
+
+export const viewport: Viewport = { themeColor: "#064e46" }
 
 export const metadata: Metadata = {
   title: { default: "مَحضر | المكتب القانوني", template: "%s | مَحضر" },
@@ -30,6 +33,7 @@ export default function RootLayout({
   return (
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
+        <script id="mahdar-install-bootstrap" dangerouslySetInnerHTML={{ __html: INSTALL_BOOTSTRAP }} />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;700&display=swap" />
       </head>
       <body className="antialiased">
