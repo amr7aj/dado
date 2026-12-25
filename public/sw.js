@@ -44,7 +44,8 @@ self.addEventListener("push", (event) => {
   if (!payload || payload.kind !== "appointment" || !/^[0-9a-f-]{36}$/i.test(payload.id || "")) return
   event.waitUntil(self.registration.showNotification("مَحضر", {
     body: "عندك موعد قريب. افتح الأجندة للتفاصيل.",
-    icon: "/icons/192",
+    icon: "/assets/brand/icons-v2/app-192.png",
+    badge: "/assets/brand/icons-v2/notification-badge-96.png",
     tag: "mahdar-" + payload.id,
     data: { path: "/dashboard/agenda" }
   }))

@@ -14,7 +14,11 @@ export const metadata: Metadata = {
   title: { default: "مَحضر | المكتب القانوني", template: "%s | مَحضر" },
   applicationName: "مَحضر",
   appleWebApp: { capable: true, title: "مَحضر", statusBarStyle: "default" },
-  icons: { apple: "/icons/192?v=signature-04-v1", icon: "/icons/192?v=signature-04-v1" },
+  icons: {
+    apple: [{ url: "/assets/brand/icons-v2/apple-180.png", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/assets/brand/icons-v2/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/assets/brand/icons-v2/favicon.svg", type: "image/svg+xml" }],
+    shortcut: "/assets/brand/icons-v2/favicon-32.png",
+  },
   description: "مساحة عمل عربية لإدارة القضايا والجلسات والمهام اليومية للمكتب القانوني",
 }
 

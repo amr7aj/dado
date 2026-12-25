@@ -44,7 +44,7 @@ export function InstallApp() {
     mode.addEventListener("change", refresh)
     refresh()
     if ("serviceWorker" in navigator && window.isSecureContext) {
-      void navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => undefined)
+      void navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).then(registration => registration.update()).catch(() => undefined)
     }
     return () => {
       window.removeEventListener("beforeinstallprompt", capture)
