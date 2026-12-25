@@ -1,5 +1,6 @@
 "use client"
 
+import { SectionNav } from "@/components/section-nav"
 import Link from "next/link"
 import { useAuth } from "@/lib/auth-context"
 import { Button } from "@/components/ui/button"
@@ -88,6 +89,7 @@ export function DashboardHeader() {
           </DropdownMenu>
         </div>
       </div>
+      <SectionNav className="sub-bar" />
     </header>
   )
 }

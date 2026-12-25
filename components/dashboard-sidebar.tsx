@@ -6,6 +6,7 @@ import { useState } from "react"
 import { AlarmClock, Bell, BriefcaseBusiness, CalendarDays, CheckSquare, FileChartColumn, History, LayoutDashboard, Menu, Settings, User, Users } from "lucide-react"
 import { MahdarMark } from "@/components/mahdar-mark"
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { SectionNav } from "@/components/section-nav"
 import { cn } from "@/lib/utils"
 
 const mobileTabs = [
@@ -53,7 +54,7 @@ function WorkspaceNav({ onNavigate }: { onNavigate?: () => void }) {
                 return <li key={href}><Link href={href} onClick={onNavigate} aria-current={active ? "page" : undefined} className={cn(
                   "flex min-h-11 items-center gap-3 rounded-lg border border-transparent px-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sidebar-ring",
                   active ? "border-[#579482] bg-sidebar-accent font-bold text-sidebar-accent-foreground shadow-sm" : "text-sidebar-foreground hover:bg-[#18483e]",
-                )}><Icon size={19} strokeWidth={1.5} aria-hidden /><span className="flex-1">{label}</span>{active && <span aria-hidden className="size-1.5 rounded-full bg-sidebar-primary" />}</Link></li>
+                )}><Icon size={19} strokeWidth={1.5} aria-hidden /><span className="flex-1">{label}</span>{active && <span aria-hidden className="size-1.5 rounded-full bg-sidebar-primary" />}</Link><SectionNav section={href.split("/")[2] ?? "home"} onNavigate={onNavigate} /></li>
               })}
             </ul>
           </section>

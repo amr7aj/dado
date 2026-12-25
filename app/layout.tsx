@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/lib/theme-context"
 import "./globals.css"
 import "./motion.css"
 import "./redesign.css"
+import "./atelier.css"
 import { MahdarOpening } from "@/components/mahdar-opening"
 import { SaveFeedbackLayer } from "@/components/save-feedback"
 
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
   title: { default: "مَحضر | المكتب القانوني", template: "%s | مَحضر" },
   applicationName: "مَحضر",
   appleWebApp: { capable: true, title: "مَحضر", statusBarStyle: "default" },
-  icons: { apple: "/icons/192?v=jade-1", icon: "/icons/192?v=jade-1" },
+  icons: { apple: "/icons/192?v=signature-04-v1", icon: "/icons/192?v=signature-04-v1" },
   description: "مساحة عمل عربية لإدارة القضايا والجلسات والمهام اليومية للمكتب القانوني",
 }
 

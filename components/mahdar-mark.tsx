@@ -2,14 +2,14 @@ export const MAHDAR_MARK_COLOR = "#064e46"
 const BRASS = "#e5ba6b"
 const IVORY = "#fff8e9"
 
-export function MahdarGlyph() {
+// Vector adaptation of the approved concept 04 (Arabic signature).
+// The original artwork is retained in public/assets/brand.
+export function MahdarGlyph({ ink = IVORY }: { ink?: string } = {}) {
   return (
-    <g>
-      <path d="M12 49V31c0-9 7-16 20-23 13 7 20 14 20 23v18h-5V31c0-6-4.9-11.6-15-17.3C21.9 19.4 17 25 17 31v18Z" fill={BRASS} />
-      <path d="M23 27h13l7 7v15H23Z" fill={IVORY} />
-      <path d="M36 27v7h7Z" fill={BRASS} />
-      <path d="M28 37h8v2.8h-8zm0 6h10v2.8H28z" fill={MAHDAR_MARK_COLOR} />
-      <path d="M12 53h40v3H12z" fill={BRASS} />
+    <g transform="translate(18.61 8.4) scale(.065)">
+      <path fill={ink} fillRule="evenodd" d="M223 92 410 0V185Q410 209 365 233L274 281 274 320 0 506V412L220 286 145 265 90 304V231L169 189 223 205ZM269 144V188L346 149V106Z"/>
+      <path fill={BRASS} d="M288 298 369 262V313L288 350Z"/>
+      <path fill={ink} fillRule="evenodd" d="M68 487 121 454V503L161 500V438L213 401V451L255 390 381 337Q410 323 411 342V501L349 547 122 571V615L0 727V636L68 583ZM257 445V485L346 468V420Z"/>
     </g>
   )
 }
