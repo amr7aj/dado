@@ -23,6 +23,22 @@ export const metadata: Metadata = {
     shortcut: "/assets/brand/icons-v2/favicon-32.png",
   },
   description: "مساحة عمل عربية لإدارة القضايا والجلسات والمهام اليومية للمكتب القانوني",
+  metadataBase: new URL("https://mahdar-office.vercel.app"),
+  openGraph: {
+    title: "مَحضر | المكتب القانوني",
+    description: "قضاياك وجلساتك ومهامك في مكان واحد. مساحة عمل عربية للمكتب القانوني.",
+    url: "/",
+    siteName: "مَحضر",
+    locale: "ar_SY",
+    type: "website",
+    images: [{ url: "/assets/brand/mahdar-share-v1.png", width: 1200, height: 630, alt: "شعار مَحضر — مساحة المكتب القانوني" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "مَحضر | المكتب القانوني",
+    description: "قضاياك وجلساتك ومهامك في مكان واحد.",
+    images: ["/assets/brand/mahdar-share-v1.png"],
+  },
 }
 
 export default function RootLayout({
